@@ -615,3 +615,15 @@ development_status:
       - "Principle IV - Factory Pattern"
       - "Principle V - Error Handling"
     notes: "User ran ZFI_OV_KEBOOLA_EXTRACT and found no SLG1 messages at all, even after the semtag row-count logging was added to ZCL_FI_OV_KEBOOLA_EXTRACTOR. Root cause: the report instantiates the extractor with ZCL_FI_PROCESS_NULL_LOGGER (a no-op logger), discarding every message. Fix: replace with ZCL_FI_PROCESS_LOGGER=>create_new using BAL object ZFI_ALLOC, new subobject KEBOOLA_EXTRACT, in its own TRY/CATCH zcx_fi_process_error separate from the extraction TRY. Do NOT call save() explicitly (framework-only method; message()/log_exception_from_framework() already auto-flush to SLG1 per call with default iv_flush_interval=1, per EST-120) — corrected during spec review. Keeps the productive ALLOC_EXPORT process path (object ZFI_ALLOC / subobject PROCESS, via ZCL_FI_ALLOC_STEP_EXTRACT) untouched and distinct. Story: spec-keboola-extract-report-slg1-logging.md. OPEN FOLLOW-UP: BAL subobject KEBOOLA_EXTRACT under object ZFI_ALLOC must still be registered in SLG0 in the target system (customizing, not transportable via abapgit) before pulling this commit and testing in SAP."
+
+  # ── #4708: English labels for semantic tag measures in the Výsledovka CDS views ──
+  - story_id: "4708-semtag-english-labels"
+    title: "Change hardcoded semantic tag labels in ZFP2 Výsledovka CDS views to English PnL names"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "done"
+    completion_date: "2026-12-03"
+    commit_hash: "f22f4a2"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    constitution_principles:
+      - "Principle II - SAP Standards"
+    notes: "Hardcoded @EndUserText.label of the AmountZx_* measures in ZFI_I_EA_OV_SA_CUBE (93), ZFI_I_EA_OV_BA_CUBE (93) and ZFI_C_EA_OVYSLEDOVKA_Q2 (40, incl. 3 percentage measures) now use the English PnL names from the Excel; original Czech labels kept as '// original:' comments. Written and activated with ARC-1 on F4D in transport F4DK917408; active SAP source verified identical to GitHub. OPEN: transport F4DK917408 not released; FINSC_SEM_TAG_N texts not changed (out of scope). Spec: spec-4708-semtag-english-labels.md"
