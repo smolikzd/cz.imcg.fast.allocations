@@ -627,3 +627,13 @@ development_status:
     constitution_principles:
       - "Principle II - SAP Standards"
     notes: "Hardcoded @EndUserText.label of the AmountZx_* measures in ZFI_I_EA_OV_SA_CUBE (93), ZFI_I_EA_OV_BA_CUBE (93) and ZFI_C_EA_OVYSLEDOVKA_Q2 (40, incl. 3 percentage measures) now use the English PnL names from the Excel; original Czech labels kept as '// original:' comments. Written and activated with ARC-1 on F4D in transport F4DK917408; active SAP source verified identical to GitHub. OPEN: transport F4DK917408 not released; FINSC_SEM_TAG_N texts not changed (out of scope). Spec: spec-4708-semtag-english-labels.md"
+
+  # ── bgRFC hardening: unbound lo_instance in ZFI_BGRFC_EXEC_SUBSTEP (found in run 1000/2025/012/1) ──
+  - story_id: "bgrfc-exec-substep-unbound-instance-guard"
+    title: "Guard unbound lo_instance in ZFI_BGRFC_EXEC_SUBSTEP error handling"
+    target_repository: "planner"
+    status: "ready-for-dev"
+    constitution_principles:
+      - "Principle II - SAP Standards"
+      - "Principle V - Error Handling"
+    notes: "A temporary DB error in load_process left lo_instance unbound; the CATCH block and the parent-step aggregation then dereferenced it (dump OBJECTS_OBJREF_NOT_ASSIGNED), hiding the real CX_SY_OPEN_SQL_DB error. Fix: IF lo_instance IS BOUND guards, direct ZFI_PROC_STEP update with the original error text when not bound. Story: story-bgrfc-exec-substep-unbound-instance-guard.md"
