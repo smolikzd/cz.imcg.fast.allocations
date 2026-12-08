@@ -1,0 +1,43 @@
+# Build order. Story 1 removes the cheap overhead, spike 2 and spike 3 find the larger causes.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Reduce per-substep overhead in the bgRFC function and the queue polling loop"
+description = "The bgRFC function reads only the rows it needs and writes no SLG1 message on load, and the polling loop reads only counts per status. A trace before and after shows the gain."
+verify = "A trace of one substep in a test instance with 5,000 or more substeps shows less time outside execute_substep, and the final statuses are unchanged."
+covers = []
+after = []
+hitl = true
+risk = "medium"
+target_repository = "planner"
+constitution_principles = ["Principle V - Error Handling", "Principle II - SAP Standards", "Principle I - DDIC-First"]
+refine = true
+
+[[entry]]
+id = 2
+type = "spike"
+title = "Why does only about one PHASE2 substep run at a time?"
+description = "PHASE2 has queue_count 5, but 4,200 substeps per hour at 0.7 seconds each means about 0.8 substeps run at the same time. The answer says which limit applies (bgRFC scheduler settings, queue naming, work processes) and where it is changed."
+verify = "A written answer names the limit with evidence from SBGRFCCONF and SBGRFCMON, and says if a change in configuration or code is needed."
+covers = []
+after = []
+hitl = true
+risk = "medium"
+target_repository = "planner"
+constitution_principles = []
+refine = true
+
+[[entry]]
+id = 3
+type = "spike"
+title = "Why does the serial PHASE3 run take 7 to 9 hours?"
+description = "PHASE3 is a SERIAL step that runs as one block. The answer says where its time goes and whether it can run in parts or in parallel."
+verify = "A written answer gives the time split of one PHASE3 run, with a trace, and a recommendation for a story or a decision to leave it."
+covers = []
+after = []
+hitl = true
+risk = "medium"
+target_repository = "ovysledovka"
+constitution_principles = []
+refine = true

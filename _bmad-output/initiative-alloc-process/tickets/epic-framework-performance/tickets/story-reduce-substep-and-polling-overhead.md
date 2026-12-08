@@ -1,7 +1,9 @@
 ---
-id: 0
+id: 1
 type: story
 title: "Reduce per-substep overhead in the bgRFC function and the queue polling loop"
+parent: epic-framework-performance
+covers: []
 okrs: []
 invariants: []
 context:
@@ -34,7 +36,7 @@ It starts with a measurement, so the gain is known and not only assumed.
 
 ## Requirements
 
-Local IDs, because the story is outside an epic.
+Local IDs, because the epic is not refined yet.
 
 - **REQ-01 — Baseline:** WHEN a substep runs in a test instance with at least 5,000 substeps, the SAT trace shall show the time outside `execute_substep`.
 - **REQ-02 — Light load:** WHEN the bgRFC function starts a substep, it shall read only the rows it needs, not all rows of the instance.
@@ -70,7 +72,8 @@ Verify: run a test instance with 5,000 or more substeps in F4D. The substeps per
 - research — conversation of 2026-12-08, analysis of the F4P process data (`ZFI_PROC_INST`, `ZFI_PROC_STEP`)
 - code — `ZFI_BGRFC_EXEC_SUBSTEP` calls `load_process` for each substep; `load_instance` loads all rows and writes SLG1 message 002
 - code — `ZCL_FI_PROCESS_INSTANCE=>process_substeps_queued`, polling loop (reload of all rows, statistics, update of the header, commit, every second)
-- parent — none (standalone story). Related: `_bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/`
+- parent — _bmad-output/initiative-alloc-process/tickets/epic-framework-performance/epic-framework-performance.md
+- related — _bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/ (story 25.1 changes the same class)
 
 ## Notes
 

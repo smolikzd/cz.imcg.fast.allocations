@@ -175,3 +175,10 @@ slug = "epic-safe-step-restart-and-recovery"
 title = "Safe restart and recovery of allocation steps"
 description = "After a failed substep, the user restarts the step and no completed work is lost. The framework release that carries the restart logic imports into F4P safely."
 covers = []
+
+[[epic]]
+id = 26
+slug = "epic-framework-performance"
+title = "Performance of long allocation runs"
+description = "Large allocation runs with 50,000 to 150,000 substeps take 8 to 40 hours. The framework overhead around each substep is reduced, and the bgRFC parallelism and the serial PHASE3 run are analyzed."
+covers = []
