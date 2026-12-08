@@ -1,0 +1,26 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Est 116 breakpoint feature"
+description = "Est 116 breakpoint feature. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-116-breakpoint-feature"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Est 116 dashboard ui"
+description = "Est 116 dashboard ui. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-116-dashboard-ui"
+

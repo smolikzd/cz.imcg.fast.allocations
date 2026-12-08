@@ -1,0 +1,74 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "DDIC Foundation for APJ Background Execution"
+description = "DDIC Foundation for APJ Background Execution. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-1-ddic-foundation"
+
+[[entry]]
+id = 2
+type = "story"
+title = "APJ Job Class and Catalog"
+description = "APJ Job Class and Catalog. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-2-job-class-and-catalog"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Status Constants and Background Request Methods"
+description = "Status Constants and Background Request Methods. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-3-status-constants-and-request-methods"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Lifecycle Extensions (restart/cancel/execute)"
+description = "Lifecycle Extensions (restart/cancel/execute). Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-4-lifecycle-extensions"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Manager Delegation and Job Status Check"
+description = "Manager Delegation and Job Status Check. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-5-manager-delegation-and-job-status"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Guard Extensions and Unit Tests"
+description = "Guard Extensions and Unit Tests. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-121-6-guard-extensions-and-unit-tests"
+

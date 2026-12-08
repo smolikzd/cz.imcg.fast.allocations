@@ -1,0 +1,50 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Initialize repository and package scaffold"
+description = "Initialize repository and package scaffold. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-1-1-initialize-repository-and-package-scaffold"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Create ZEN_ORCH domains"
+description = "Create ZEN_ORCH domains. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-1-2-create-zen-orch-domains"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Create data elements, structures, and table types"
+description = "Create data elements, structures, and table types. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-1-3-create-data-elements-structures-and-table-types"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Create database tables"
+description = "Create database tables. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-1-4-create-database-tables"
+

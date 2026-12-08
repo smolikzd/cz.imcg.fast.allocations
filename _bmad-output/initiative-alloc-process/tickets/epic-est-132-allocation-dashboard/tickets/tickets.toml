@@ -1,0 +1,38 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Est 132 dashboard list report"
+description = "Est 132 dashboard list report. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-132-dashboard-list-report"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Est 132 object page step details"
+description = "Est 132 object page step details. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-132-object-page-step-details"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Est 132 ui refinements"
+description = "Est 132 ui refinements. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-132-ui-refinements"
+

@@ -1,0 +1,74 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "BSR DDIC Foundation"
+description = "BSR DDIC Foundation. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-1-bsr-ddic-foundation"
+
+[[entry]]
+id = 2
+type = "story"
+title = "ZIF_EN_ORCH_BSR Interface"
+description = "ZIF_EN_ORCH_BSR Interface. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-2-zif-en-orch-bsr-interface"
+
+[[entry]]
+id = 3
+type = "story"
+title = "ZCL_EN_ORCH_BSR Implementation"
+description = "ZCL_EN_ORCH_BSR Implementation. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-3-zcl-en-orch-bsr-implementation"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Engine Integration — Collision Detection and BSR Lifecycle"
+description = "Engine Integration — Collision Detection and BSR Lifecycle. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-4-engine-integration-collision-and-bsr-lifecycle"
+
+[[entry]]
+id = 5
+type = "story"
+title = "PREREQ_GATE Engine Support"
+description = "PREREQ_GATE Engine Support. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-5-prereq-gate-engine-support"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Unit Tests for BSR and PREREQ_GATE"
+description = "Unit Tests for BSR and PREREQ_GATE. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-7-6-unit-tests-bsr-and-prereq-gate"
+

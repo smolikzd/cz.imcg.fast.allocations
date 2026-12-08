@@ -1,0 +1,62 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Timing DDIC Fields and Engine Wiring"
+description = "Timing DDIC Fields and Engine Wiring. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-8-1-timing-ddic-and-engine-wiring"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Interface CDS Views for Performance and Step"
+description = "Interface CDS Views for Performance and Step. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-8-2-interface-cds-views"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Consumption cds view and association"
+description = "Consumption cds view and association. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-8-3-consumption-cds-view-and-association"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Rap bdef with actions"
+description = "Rap bdef with actions. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-8-4-rap-bdef-with-actions"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Service binding and smoke test"
+description = "Service binding and smoke test. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-8-5-service-binding-and-smoke-test"
+

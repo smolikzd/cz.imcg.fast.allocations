@@ -1,0 +1,38 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Restore BRAND / HIER1 filter parameters in PHASE1 and PHASE3"
+description = "Restore BRAND / HIER1 filter parameters in PHASE1 and PHASE3. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-restore-brand-hier1-filter-parameters-in-phase1-and-phase3"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Fix INIT `execute` to always INSERT allocation state row"
+description = "Fix INIT `execute` to always INSERT allocation state row. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-2-fix-init-execute-to-always-insert-allocation-state-row"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fix `lt_items` memory accumulation in CORR_BCHE"
+description = "Fix `lt_items` memory accumulation in CORR_BCHE. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-3-fix-lt-items-memory-accumulation-in-corr-bche"
+

@@ -1,0 +1,65 @@
+# Migrated from BMad v6 epics and sprint-status.yaml. Table order is build order.
+
+[[epic]]
+id = 1
+slug = "epic-repository-bootstrap-and-ddic-foundation"
+title = "Repository Bootstrap and DDIC Foundation"
+description = "Repository Bootstrap and DDIC Foundation (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 2
+slug = "epic-error-handling-and-logging-infrastructure"
+title = "Error Handling and Logging Infrastructure"
+description = "Error Handling and Logging Infrastructure (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 3
+slug = "epic-adapter-framework"
+title = "Adapter Framework"
+description = "Adapter Framework (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 4
+slug = "epic-engine-core"
+title = "Engine Core"
+description = "Engine Core (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 5
+slug = "epic-apj-scheduling-and-performance-lifecycle"
+title = "APJ Scheduling and Performance Lifecycle"
+description = "APJ Scheduling and Performance Lifecycle (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 6
+slug = "epic-integration-testing-and-finalization"
+title = "Integration Testing and Repository Finalization"
+description = "Integration Testing and Repository Finalization (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 7
+slug = "epic-business-state-registry"
+title = "Business State Registry (BSR)"
+description = "Business State Registry (BSR) (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 8
+slug = "epic-three-level-observability-dashboard"
+title = "Three-Level Observability Dashboard"
+description = "Three-Level Observability Dashboard (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 9
+slug = "epic-planner-adapter"
+title = "Planner Adapter (ZCL_FI_ALLOC_ORCH_ADAPTER)"
+description = "Planner Adapter (ZCL_FI_ALLOC_ORCH_ADAPTER) (migrated from BMad v6)."
+covers = []
+

@@ -1,0 +1,26 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Implement `rollback` methods in PHASE1, PHASE2, CORR_BCHE, PHASE3, INIT"
+description = "Implement `rollback` methods in PHASE1, PHASE2, CORR_BCHE, PHASE3, INIT. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-1-implement-rollback-methods-in-phase1-phase2-corr-bche-phase3"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Fix framework bug — call `init` before `execute_substep` in bgRFC FM"
+description = "Fix framework bug — call `init` before `execute_substep` in bgRFC FM. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "2-2-fix-framework-bug-call-init-before-execute-substep-in-bgrfc-fm"
+

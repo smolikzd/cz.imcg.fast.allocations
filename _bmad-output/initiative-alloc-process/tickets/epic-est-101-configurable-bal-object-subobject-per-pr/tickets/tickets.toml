@@ -1,0 +1,14 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Configurable SLG1 Object and Subobject per Process Type (EST-101)"
+description = "Configurable SLG1 Object and Subobject per Process Type (EST-101). Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-101-configurable-bal-object-subobject"
+

@@ -1,0 +1,62 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Adapter start + get_status"
+description = "Adapter start + get_status. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-9-1-adapter-start-get-status"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Adapter cancel + restart + get_result + get_detail_link"
+description = "Adapter cancel + restart + get_result + get_detail_link. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-9-2-adapter-cancel-restart-get-result-get-detail-link"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Adapter registration, parse_handle, map_status + smoke score"
+description = "Adapter registration, parse_handle, map_status + smoke score. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-9-3-adapter-registration-and-smoke-score"
+
+[[entry]]
+id = 4
+type = "story"
+title = "End-to-end integration test (check_alloc_adapter health check)"
+description = "End-to-end integration test (check_alloc_adapter health check). Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-9-4-end-to-end-integration-test"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Alloc adapter real health check"
+description = "Alloc adapter real health check. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-9-5-alloc-adapter-real-health-check"
+

@@ -1,0 +1,86 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create Engine Singleton with Status Constants"
+description = "Create Engine Singleton with Status Constants. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-1-create-engine-singleton-with-status-constants"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Implement Performance Creation and Score Snapshot"
+description = "Implement Performance Creation and Score Snapshot. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-2-implement-performance-creation-and-score-snapshot"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Implement JSON Parameter Resolution"
+description = "Implement JSON Parameter Resolution. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-3-implement-json-parameter-resolution"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Implement Sequential Step Dispatch and Polling"
+description = "Implement Sequential Step Dispatch and Polling. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-4-implement-sequential-step-dispatch-and-polling"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Implement Gate Evaluation and Loop Advancement"
+description = "Implement Gate Evaluation and Loop Advancement. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-5-implement-gate-evaluation-and-loop-advancement"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Implement Run-Until-Blocked Sweep"
+description = "Implement Run-Until-Blocked Sweep. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-6-implement-run-until-blocked-sweep"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Implement Breakpoint (PAUSED) Support"
+description = "Implement Breakpoint (PAUSED) Support. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-4-7-implement-breakpoint-paused-support"
+

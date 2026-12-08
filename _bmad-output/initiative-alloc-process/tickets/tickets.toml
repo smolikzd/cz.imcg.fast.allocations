@@ -1,0 +1,170 @@
+# Migrated from BMad v6 epics and sprint-status.yaml. Table order is build order.
+
+[[epic]]
+id = 1
+slug = "epic-unblock-pipeline-activation"
+title = "Unblock Pipeline Activation"
+description = "Unblock Pipeline Activation (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 2
+slug = "epic-fix-luw-and-rollback-contract"
+title = "Fix LUW and Rollback Contract"
+description = "Fix LUW and Rollback Contract (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 3
+slug = "epic-phase2-substep-path-correctness"
+title = "Functional Correctness: PHASE2 Substep Path"
+description = "Functional Correctness: PHASE2 Substep Path (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 4
+slug = "epic-data-integrity-correctness"
+title = "Functional Correctness: Data Integrity"
+description = "Functional Correctness: Data Integrity (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 5
+slug = "epic-error-handling-and-observability"
+title = "Error Handling and Observability"
+description = "Error Handling and Observability (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 6
+slug = "epic-wire-phase3-into-pipeline"
+title = "Wire Phase 3 into Pipeline"
+description = "Wire Phase 3 into Pipeline (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 7
+slug = "epic-code-quality-and-housekeeping"
+title = "Code Quality and Housekeeping"
+description = "Code Quality and Housekeeping (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 8
+slug = "epic-process-logger-architecture"
+title = "Sprint 4: Process Logger Architecture"
+description = "Sprint 4: Process Logger Architecture (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 9
+slug = "epic-est-99-testing-and-quality-assurance-bgrfc-erro"
+title = "EST-99: Testing and Quality Assurance: bgRFC error propagation test"
+description = "EST-99: Testing and Quality Assurance: bgRFC error propagation test (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 10
+slug = "epic-est-101-configurable-bal-object-subobject-per-pr"
+title = "EST-101: Configurable BAL Object/Subobject per Process Type"
+description = "EST-101: Configurable BAL Object/Subobject per Process Type (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 11
+slug = "epic-est-100-configurable-bgrfc-inbound-destination-p"
+title = "EST-100: Configurable bgRFC Inbound Destination per Process Type"
+description = "EST-100: Configurable bgRFC Inbound Destination per Process Type (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 12
+slug = "epic-est-102-parameter-hash-duplicity-check-per-proce"
+title = "EST-102: Parameter Hash Duplicity Check per Process Type"
+description = "EST-102: Parameter Hash Duplicity Check per Process Type (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 13
+slug = "epic-est-106-configurable-max-parallel-instances-per"
+title = "EST-106: Configurable Max Parallel Instances per Process Type"
+description = "EST-106: Configurable Max Parallel Instances per Process Type (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 14
+slug = "epic-est-110-superseded-status-and-completed-duplicat"
+title = "EST-110: SUPERSEDED status and COMPLETED duplicate block"
+description = "EST-110: SUPERSEDED status and COMPLETED duplicate block (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 15
+slug = "epic-est-121-apj-background-execution-and-lifecycle-e"
+title = "EST-121: APJ Background Execution and Lifecycle Enhancement"
+description = "EST-121: APJ Background Execution and Lifecycle Enhancement (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 16
+slug = "epic-est-125-fix-export-step-bal-logging"
+title = "EST-125: Fix Export Step BAL Logging"
+description = "EST-125: Fix Export Step BAL Logging (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 17
+slug = "epic-est-127-apj-job-catalog-per-process-type-mode-3"
+title = "EST-127: APJ Job Catalog per Process Type (Mode 3 Framework)"
+description = "EST-127: APJ Job Catalog per Process Type (Mode 3 Framework) (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 18
+slug = "epic-est-129-allocation-apj-job-catalogs-and-template"
+title = "EST-129: Allocation APJ Job Catalogs and Templates"
+description = "EST-129: Allocation APJ Job Catalogs and Templates (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 19
+slug = "epic-est-132-allocation-dashboard"
+title = "EST-132: Allocation Dashboard"
+description = "EST-132: Allocation Dashboard (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 20
+slug = "epic-est-134-process-management-actions-on-allocation"
+title = "EST-134: Process Management Actions on Allocation Dashboard"
+description = "EST-134: Process Management Actions on Allocation Dashboard (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 21
+slug = "epic-est-136-dashboard-lifecycle-actions-and-restreq"
+title = "EST-136: Dashboard Lifecycle Actions and RESTREQ Bug Fix"
+description = "EST-136: Dashboard Lifecycle Actions and RESTREQ Bug Fix (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 22
+slug = "epic-est-116-step-level-breakpoint-api"
+title = "EST-116: Step-Level Breakpoint API"
+description = "EST-116: Step-Level Breakpoint API (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 23
+slug = "epic-est-138-dashboard-duration-visibility"
+title = "EST-138: Dashboard Duration Visibility"
+description = "EST-138: Dashboard Duration Visibility (migrated from BMad v6)."
+covers = []
+
+[[epic]]
+id = 24
+slug = "epic-est-150-151-152-dashboard-filter-ux-and-action-confirmat"
+title = "EST-150/151/152: Dashboard Filter UX and Action Confirmations"
+description = "EST-150/151/152: Dashboard Filter UX and Action Confirmations (migrated from BMad v6)."
+covers = []
+

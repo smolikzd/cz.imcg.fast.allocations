@@ -1,0 +1,38 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Move `mo_log` initialisation from `execute` to `init` in PHASE2"
+description = "Move `mo_log` initialisation from `execute` to `init` in PHASE2. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-1-move-mo-log-initialisation-from-execute-to-init-in-phase2"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Move final state write and summary logging to `on_success` / `on_error` in PHASE2"
+description = "Move final state write and summary logging to `on_success` / `on_error` in PHASE2. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-2-move-final-state-write-and-summary-logging-to-on-success-on-error-in-phase2"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fix PHASE2 CATCH block fall-through"
+description = "Fix PHASE2 CATCH block fall-through. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "3-3-fix-phase2-catch-block-fall-through"
+

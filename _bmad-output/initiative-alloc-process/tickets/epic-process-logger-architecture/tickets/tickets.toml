@@ -1,0 +1,98 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create logger infrastructure"
+description = "Create logger infrastructure. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-1-create-logger-infrastructure"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Expand message classes"
+description = "Expand message classes. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-2-expand-message-classes"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Integrate logger with process instance"
+description = "Integrate logger with process instance. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-3-integrate-logger-with-process-instance"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Integrate logger with bgrfc substeps"
+description = "Integrate logger with bgrfc substeps. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-4-integrate-logger-with-bgrfc-substeps"
+
+[[entry]]
+id = 5
+type = "story"
+title = "Migrate step code"
+description = "Migrate step code. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-5-migrate-step-code"
+
+[[entry]]
+id = 6
+type = "story"
+title = "Translation to English"
+description = "Translation to English. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-6-translation-to-english"
+
+[[entry]]
+id = 7
+type = "story"
+title = "Integration testing and regression"
+description = "Integration testing and regression. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-7-integration-testing-and-regression"
+
+[[entry]]
+id = 8
+type = "story"
+title = "Documentation and training"
+description = "Documentation and training. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "4-8-documentation-and-training"
+

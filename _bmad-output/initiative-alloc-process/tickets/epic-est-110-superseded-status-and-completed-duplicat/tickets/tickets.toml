@@ -1,0 +1,14 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "SUPERSEDED status and COMPLETED duplicate block (EST-110)"
+description = "SUPERSEDED status and COMPLETED duplicate block (EST-110). Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-110-superseded-status-completed-duplicate-block"
+

@@ -1,0 +1,38 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Create Adapter Interface"
+description = "Create Adapter Interface. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-3-1-create-adapter-interface"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Create Adapter Factory"
+description = "Create Adapter Factory. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-3-2-create-adapter-factory"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Create Mock Adapter"
+description = "Create Mock Adapter. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "zen-3-3-create-mock-adapter"
+

@@ -1,0 +1,50 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Replace `MESSAGE TYPE 'E'` with `RAISE EXCEPTION` in PHASE1, PHASE2, PHASE3"
+description = "Replace `MESSAGE TYPE 'E'` with `RAISE EXCEPTION` in PHASE1, PHASE2, PHASE3. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-1-replace-message-type-e-with-raise-exception-in-phase1-phase2-phase3"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Implement real `validate` guards in PHASE1, PHASE2, PHASE3, CORR_BCHE"
+description = "Implement real `validate` guards in PHASE1, PHASE2, PHASE3, CORR_BCHE. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-2-implement-real-validate-guards-in-phase1-phase2-phase3-corr-bche"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Fix `lv_dummy TYPE c` to `TYPE string` in PHASE1, PHASE2, PHASE3"
+description = "Fix `lv_dummy TYPE c` to `TYPE string` in PHASE1, PHASE2, PHASE3. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-3-fix-lv-dummy-type-c-to-type-string-in-phase1-phase2-phase3"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Add BAL log initialisation and logging to CORR_BCHE"
+description = "Add BAL log initialisation and logging to CORR_BCHE. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "5-4-add-bal-log-initialisation-and-logging-to-corr-bche"
+

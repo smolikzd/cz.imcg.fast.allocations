@@ -1,0 +1,50 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Remove ms_context Dead Field from All Step Classes"
+description = "Remove ms_context Dead Field from All Step Classes. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-1-remove-ms-context-dead-field-from-all-step-classes"
+
+[[entry]]
+id = 2
+type = "story"
+title = "Update Class Header Comments in All Step Classes"
+description = "Update Class Header Comments in All Step Classes. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-2-update-class-header-comments-in-all-step-classes"
+
+[[entry]]
+id = 3
+type = "story"
+title = "Delete *_ORIG Dead Classes from System and Repository"
+description = "Delete *_ORIG Dead Classes from System and Repository. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-3-delete-orig-dead-classes-from-system-and-repository"
+
+[[entry]]
+id = 4
+type = "story"
+title = "Document cleanup_old_instances Commit Intent"
+description = "Document cleanup_old_instances Commit Intent. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "7-4-document-cleanup-old-instances-commit-intent"
+

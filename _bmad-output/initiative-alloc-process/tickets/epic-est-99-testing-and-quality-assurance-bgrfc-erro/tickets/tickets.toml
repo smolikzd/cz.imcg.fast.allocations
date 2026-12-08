@@ -1,0 +1,14 @@
+# Migrated from BMad v6 sprint-status.yaml; v6 keys are kept in v6_key.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Comprehensive bgRFC Error Propagation and Transaction Verification Test"
+description = "Comprehensive bgRFC Error Propagation and Transaction Verification Test. Delivered in v6; the build record is in the plan file."
+verify = "Verified in v6; see the plan file for the acceptance criteria and review notes."
+covers = []
+after = []
+hitl = false
+risk = "low"
+v6_key = "est-99-bgrfc-error-propagation-test"
+
