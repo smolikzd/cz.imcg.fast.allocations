@@ -21,7 +21,9 @@ This is the **unified planning repository** for the IMCG Fast Allocations projec
 ## 2. General Principles
 
 1. **Follow BMAD Methodology**
-   - BMAD workflows in `_bmad/bmm/workflows/` define structured processes
+   - BMAD v7 is installed. Structured processes are provided as skills (for example `bmad-agent-po`,
+     `bmad-agent-dev`, `bmad-build`, `bmad-review`). Use `bmad` for help. Settings are in `_bmad/config.toml`;
+     put local overrides in `_bmad/custom/`
    - If requirements are ambiguous, request clarification *instead of guessing*
 
 2. **This Repository is for Planning Only**
@@ -233,7 +235,9 @@ C) Generate implementation guidance for developers?
 ```
 cz.imcg.fast.allocations/              # THIS REPOSITORY
 ├── _bmad/
-│   ├── bmm/workflows/                 # BMAD workflow definitions
+│   ├── config.toml                    # BMAD v7 settings (installer-managed)
+│   ├── custom/                        # Local overrides (never touched by installer)
+│   ├── bmm/                           # Module config and v6 shims
 │   └── _memory/
 │       ├── constitution.md            # SOURCE OF TRUTH (v1.0.0)
 │       └── config.yaml                # BMAD configuration
