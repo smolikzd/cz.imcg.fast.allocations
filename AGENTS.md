@@ -60,22 +60,23 @@ When creating story artifacts, always include a "Constitution Compliance" sectio
 
 ### When Planning Stories
 
-Each story artifact MUST specify:
-- **Target Repository**: `planner` (framework) or `ovysledovka` (implementation)
-- **Dependencies**: Other stories this depends on (may be in different repo)
+Each story (a ticket entry in a `tickets.toml` file, or a leaf file in `_bmad-output/backlog/`) MUST specify:
+- **Target Repository**: `planner` (framework), `ovysledovka` (implementation) or `both`
+- **Dependencies**: Other stories this depends on, written as `after` (may be in a different repo)
 - **Constitution Principles**: Which principles apply to the implementation
 
-Example story header:
-```yaml
-story_id: "7.4"
-epic_id: "7"
-title: "Document cleanup_old_instances behavior"
-target_repository: "planner"  # <-- REQUIRED
-depends_on: []
-constitution_principles:
-  - "Principle V - Error Handling"
-  - "Code Documentation Standards"
-status: "ready-for-dev"
+Example entry in `_bmad-output/initiative-alloc-process/tickets/epic-<slug>/tickets/tickets.toml`:
+```toml
+[[entry]]
+id = 4
+type = "story"
+title = "Document cleanup_old_instances behavior"
+description = "..."
+verify = "..."
+target_repository = "planner"          # REQUIRED; unknown keys are kept by the ticket tools
+constitution_principles = ["Principle V - Error Handling", "Code Documentation Standards"]
+after = []
+risk = "low"
 ```
 
 ### Cross-Repository Dependencies
@@ -90,30 +91,38 @@ If a story spans both repositories:
 
 ---
 
-## 5. Sprint Status Tracking
+## 5. Ticket Tree and Status Tracking
 
-**File**: `_bmad-output/implementation-artifacts/sprint-status.yaml`
+**Where**: `_bmad-output/` holds a BMad v7 ticket tree. The active initiative is set in
+`_bmad/custom/config.user.toml` (`active_initiative`, currently `initiative-alloc-process`).
 
-This is the **single source of truth** for project status across all repositories.
+- `initiative-alloc-process/` for the allocation framework and its dashboard (repos `planner`, `ovysledovka`)
+- `initiative-zen-orch/` for ZEN_ORCH (repo `cz.en.orch`)
+- `backlog/` for stories and bugs that belong to no epic
+- `archive-v6/` inside each initiative keeps the old `sprint-status.yaml` and `epics*.md`, unchanged
+
+The ticket tree is the **single source of truth** for project status. Each story has an entry in
+its epic's `tickets/tickets.toml` and a plan file `story-<slug>-plan.md` beside it. The plan owns
+the story status.
+
+Read status with the ticket tool, do not read `tickets.toml` by hand:
+```bash
+uv run _bmad/method/scripts/tickets.py --project-root . status _bmad-output/initiative-alloc-process
+uv run _bmad/method/scripts/tickets.py --project-root . next
+```
+Use the Product Owner skill (`bmad-agent-po`, Sofia) to create, slice and refine tickets.
 
 ### Updating Status
 
 When a story is completed in a code repository:
 
-1. **Update status**:
-   ```yaml
-   - story_id: "7.4"
-     status: "done"  # was: "in-progress"
-     completion_date: "2026-03-10"
-     commit_hash: "29436ab"  # <-- git commit from code repo
-     commit_repository: "planner"  # <-- which repo
-     notes: "Documented cleanup_old_instances auto-commit behavior"
-   ```
-
-2. **Commit to planning repo**:
+1. Set `status: done` in the story's plan file and add a `## Delivery` section with
+   `completion date`, `commit hash`, `commit repository` and short notes.
+2. Check the result with `tickets.py status`.
+3. Commit and push to the planning repo:
    ```bash
-   git add _bmad-output/implementation-artifacts/sprint-status.yaml
-   git commit -m "Story 7.4: Mark as done (planner commit 29436ab)"
+   git add _bmad-output
+   git commit -m "Story <id>: Mark as done (planner commit 29436ab)"
    git push origin master
    ```
 
@@ -127,35 +136,23 @@ When a story is completed in a code repository:
 
 **Steps**:
 1. Review constitution (`_bmad/_memory/constitution.md`)
-2. Review existing epics (`_bmad-output/planning-artifacts/epics-*.md`)
-3. Create sprint plan:
-   - `_bmad-output/planning-artifacts/sprint-N-plan.md` (detailed plan)
-   - `_bmad-output/planning-artifacts/sprint-N-checklist.md` (task checklist)
-   - `_bmad-output/planning-artifacts/sprint-N-visual-summary.md` (overview)
-4. Create story artifacts:
-   - `_bmad-output/planning-artifacts/story-<epic>.<story>-<name>.md`
-   - **REQUIRED**: Include `target_repository` field
-5. Update `sprint-status.yaml` with new stories (status: "ready-for-dev")
-6. Commit all artifacts
+2. Review the active initiative and its epics (`tickets.py status`)
+3. Create or refine the epic and story tickets with `bmad-agent-po`
+   - **REQUIRED**: each entry has `target_repository` and `constitution_principles`
+4. Check the tree with `tickets.py status`; stories start as `ready-for-dev` when refined
+5. Commit and push all artifacts
 
-**Output**: Complete sprint plan ready for development
+**Output**: Epic and stories ready for development
 
 ### Task B: Update Story Status
 
 **Input**: User says "Story X.Y is done, commit abc1234 in planner repo"
 
 **Steps**:
-1. Open `_bmad-output/implementation-artifacts/sprint-status.yaml`
-2. Find story X.Y
-3. Update:
-   ```yaml
-   status: "done"
-   completion_date: "<today>"
-   commit_hash: "abc1234"
-   commit_repository: "planner"  # or "ovysledovka"
-   ```
-4. Update story artifact with completion notes
-5. Commit changes
+1. Find the story entry and its plan file with `tickets.py find` or `tickets.py status`
+2. Update the plan: `status: done`, and the `## Delivery` section (date, `commit_hash`, `commit_repository`)
+3. Run `tickets.py status` to confirm
+4. Commit and push
 
 **Output**: Status tracking updated, story marked complete
 
@@ -164,15 +161,9 @@ When a story is completed in a code repository:
 **Input**: User asks "What's the current status?"
 
 **Steps**:
-1. Read `_bmad-output/implementation-artifacts/sprint-status.yaml`
-2. Group stories by:
-   - Sprint (1, 2, 3)
-   - Status (done, in-progress, ready-for-dev)
-   - Repository (planner, ovysledovka, both)
-3. Calculate metrics:
-   - Stories completed per sprint
-   - Stories per repository
-   - Overall completion percentage
+1. Run `tickets.py status` for each initiative and for `_bmad-output/backlog`, and `tickets.py next`
+2. Group stories by epic, status and `target_repository`
+3. Calculate completed stories per epic and overall completion
 4. Present summary
 
 **Output**: Status report showing progress across all repos
@@ -237,19 +228,17 @@ cz.imcg.fast.allocations/              # THIS REPOSITORY
 ├── _bmad/
 │   ├── config.toml                    # BMAD v7 settings (installer-managed)
 │   ├── custom/                        # Local overrides (never touched by installer)
-│   ├── bmm/                           # Module config and v6 shims
 │   └── _memory/
 │       ├── constitution.md            # SOURCE OF TRUTH (v1.0.0)
 │       └── config.yaml                # BMAD configuration
 ├── _bmad-output/
-│   ├── planning-artifacts/            # Epics, sprints, stories
-│   │   ├── epics-alloc-remediation.md
-│   │   ├── sprint-1-plan.md
-│   │   ├── sprint-2-plan.md
-│   │   ├── sprint-3-plan.md
-│   │   └── story-*.md
-│   └── implementation-artifacts/      # Sprint status (single source of truth)
-│       └── sprint-status.yaml
+│   ├── initiative-alloc-process/      # Allocation framework and dashboard
+│   │   ├── initiative-alloc-process.md
+│   │   ├── tickets/                   # tickets.toml + epic-*/ (story plans inside)
+│   │   └── archive-v6/                # Old sprint-status.yaml and epics (unchanged)
+│   ├── initiative-zen-orch/           # ZEN_ORCH (cz.en.orch)
+│   ├── backlog/                       # Stories and bugs outside any epic
+│   └── migration-v6-v7/               # Migration plan and verification record
 ├── docs/
 │   ├── architecture/                  # Architecture decisions
 │   ├── migration-reviews/             # Migration analysis
@@ -318,8 +307,8 @@ If constitution needs changes (see Constitution § Governance):
 
 ### ✅ DO
 
-- Always specify `target_repository` in story artifacts
-- Update `sprint-status.yaml` immediately after story completion
+- Always specify `target_repository` in every story entry
+- Update the story plan (`status: done` plus `## Delivery`) immediately after story completion
 - Include constitution principles in every story
 - Cross-reference commit hashes from code repos
 - Verify constitution version matches across all repos
