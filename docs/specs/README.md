@@ -28,7 +28,7 @@ This directory contains technical specifications for changes to the ZFI_PROCESS 
 
 ## Specification Template
 
-New specifications should follow the template in `_bmad/bmm/workflows/bmad-quick-flow/quick-spec/tech-spec-template.md`.
+New specifications should follow the structure of [SPEC-001-instance-lifecycle-validation.md](./SPEC-001-instance-lifecycle-validation.md). Use the `bmad-facilitate` skill or the product owner skill (`bmad-agent-po`) to help draft them.
 
 Required sections:
 - Problem Statement
