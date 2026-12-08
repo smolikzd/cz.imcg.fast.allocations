@@ -38,12 +38,12 @@ This document describes how to work across the three repositories in the IMCG Fa
 1. **Create Epic** (if needed):
    ```bash
    cd ~/DEV/cz.imcg.fast.allocations
-   # Create epic in _bmad-output/planning-artifacts/epics-<name>.md
+   # Create the epic with bmad-agent-po in _bmad-output/initiative-<name>/tickets/
    ```
 
 2. **Plan Sprint**:
    ```bash
-   # Create sprint plan in _bmad-output/planning-artifacts/sprint-N-<name>.md
+   # Group the stories of the sprint in the epic's tickets.toml (order = build order)
    # Include:
    # - Story breakdown
    # - Which repository each story targets (planner vs ovysledovka)
@@ -54,7 +54,7 @@ This document describes how to work across the three repositories in the IMCG Fa
 3. **Create Story Artifacts**:
    ```bash
    # For each story, create:
-   # _bmad-output/planning-artifacts/story-<epic>.<story>-<name>.md
+   # an [[entry]] in the epic's tickets/tickets.toml (or a leaf file in _bmad-output/backlog/)
    # Include:
    # - Target repository (planner or ovysledovka)
    # - Acceptance criteria
@@ -63,8 +63,8 @@ This document describes how to work across the three repositories in the IMCG Fa
 
 4. **Update Sprint Status**:
    ```bash
-   # Edit _bmad-output/implementation-artifacts/sprint-status.yaml
-   # Add new stories with status: "ready-for-dev"
+   # Run tickets.py status to check the tree
+   # New stories start as ready-for-dev once refined
    ```
 
 5. **Commit Planning**:
@@ -124,7 +124,7 @@ This document describes how to work across the three repositories in the IMCG Fa
 6. **Update Planning Repo**:
    ```bash
    cd ~/DEV/cz.imcg.fast.allocations
-   # Update sprint-status.yaml with commit hash and status
+   # Update the story plan (status and ## Delivery with commit hash)
    # Update story artifact with completion notes
    git add _bmad-output/
    git commit -m "Story X.Y: Update status to done (commit abc1234)"
@@ -182,7 +182,7 @@ This document describes how to work across the three repositories in the IMCG Fa
 6. **Update Planning Repo**:
    ```bash
    cd ~/DEV/cz.imcg.fast.allocations
-   # Update sprint-status.yaml with commit hash and status
+   # Update the story plan (status and ## Delivery with commit hash)
    # Update story artifact with completion notes
    git add _bmad-output/
    git commit -m "Story X.Y: Update status to done (commit xyz5678)"
@@ -248,7 +248,7 @@ This document describes how to work across the three repositories in the IMCG Fa
 1. **Verify All Stories Complete**:
    ```bash
    cd ~/DEV/cz.imcg.fast.allocations
-   # Check _bmad-output/implementation-artifacts/sprint-status.yaml
+   # Run tickets.py status on the initiative
    # Ensure all stories have status: "done" or "cancelled"
    ```
 
@@ -261,10 +261,8 @@ This document describes how to work across the three repositories in the IMCG Fa
 
 3. **Update Sprint Status**:
    ```bash
-   # Edit sprint-status.yaml
-   # - Mark sprint as "done"
-   # - Add completion_date
-   # - Update epic statuses
+   # Update the epic status in the plans
+   # - Add completion date in the ## Delivery sections
    ```
 
 4. **Document Learnings**:
@@ -315,7 +313,7 @@ This document describes how to work across the three repositories in the IMCG Fa
 4. **Update Planning Repo** (mark story done when BOTH parts complete):
    ```bash
    cd ~/DEV/cz.imcg.fast.allocations
-   # Update sprint-status.yaml with BOTH commit hashes
+   # Update the story plan with BOTH commit hashes
    # Update story artifact with notes about cross-repo implementation
    ```
 
@@ -409,13 +407,13 @@ git clone https://github.com/smolikzd/cz.imcg.fast.ovysledovka.git
 
 **Solution**:
 ```bash
-# Find the commit mentioned in sprint-status.yaml
+# Find the commit mentioned in the story plan
 cd ~/DEV/cz.imcg.fast.planner  # or ovysledovka
 git log --oneline --all | grep "<commit-hash>"
 
 # If missing, status is wrong - revert status in planning repo
 cd ~/DEV/cz.imcg.fast.allocations
-# Edit sprint-status.yaml to correct status
+# Edit the story plan to correct the status
 ```
 
 ### Constitution Version Mismatch
@@ -439,8 +437,8 @@ cd ~/DEV/cz.imcg.fast.ovysledovka && git add src/.constitution.md && git commit 
 
 | Task | Repository | Command |
 |------|------------|---------|
-| Plan new feature | allocations | Edit `_bmad-output/planning-artifacts/` |
-| Check sprint status | allocations | View `_bmad-output/implementation-artifacts/sprint-status.yaml` |
+| Plan new feature | allocations | Edit `_bmad-output/initiative-*/tickets/` |
+| Check sprint status | allocations | Run `tickets.py status` on `_bmad-output/initiative-*` |
 | Implement framework | planner | Edit `src/zcl_fi_process_*.clas.abap` |
 | Implement business logic | ovysledovka | Edit `src/zfi_alloc_process/zcl_fi_alloc_*.clas.abap` |
 | Update constitution | allocations | Edit `_bmad/_memory/constitution.md` then run `repos/sync-constitution.sh` |

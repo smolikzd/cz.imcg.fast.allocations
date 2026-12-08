@@ -29,7 +29,7 @@
 **Contains**:
 - Constitution v1.0.2 (source of truth — last amended 2026-04-10)
 - All sprint planning artifacts (Sprints 1–4 + ZEN_ORCH Phases 1–3)
-- Sprint status tracking (canonical: `_bmad-output/implementation-artifacts/sprint-status.yaml`)
+- Status tracking (canonical: the ticket tree in `_bmad-output/initiative-*`; read it with `tickets.py status`)
 - BMAD configuration and workflows
 - Cross-repository documentation
 
@@ -220,7 +220,7 @@ Core orchestration engine from repository bootstrap to full integration tests.
 
 **Backlog is clear.** All items through EST-161 and ZEN_ORCH Phases 1–3 are resolved.
 
-See `_bmad-output/implementation-artifacts/sprint-status.yaml` for full history.
+See `_bmad-output/initiative-alloc-process/archive-v6/sprint-status.yaml` for the full v6 history, and the ticket tree for current status.
 
 ---
 
@@ -370,11 +370,11 @@ Minor outstanding item (low risk): F17 (`@Consumption.filter.mandatory`) and F21
 ## References
 
 - Constitution: `_bmad/_memory/constitution.md` (v1.0.2)
-- Sprint Status: `_bmad-output/implementation-artifacts/sprint-status.yaml`
-- Epic Tracking (Alloc Remediation): `_bmad-output/planning-artifacts/epics-alloc-remediation.md`
-- Epic Tracking (ZEN_ORCH Phase 1): `_bmad-output/planning-artifacts/epics.md`
-- Epic Tracking (ZEN_ORCH Phase 2): `_bmad-output/planning-artifacts/epics-zen-phase2.md`
-- Epic Tracking (ZEN_ORCH Phase 3): `_bmad-output/planning-artifacts/epics-zen-phase3.md`
-- Architecture Design: `_bmad-output/planning-artifacts/architecture.md`
+- Ticket trees: `_bmad-output/initiative-alloc-process/`, `_bmad-output/initiative-zen-orch/`, `_bmad-output/backlog/`
+- Epic Tracking (Alloc Remediation): `_bmad-output/initiative-alloc-process/archive-v6/epics-alloc-remediation.md`
+- Epic Tracking (ZEN_ORCH Phase 1): `_bmad-output/initiative-zen-orch/archive-v6/epics.md`
+- Epic Tracking (ZEN_ORCH Phase 2): `_bmad-output/initiative-zen-orch/archive-v6/epics-zen-phase2.md`
+- Epic Tracking (ZEN_ORCH Phase 3): `_bmad-output/initiative-zen-orch/archive-v6/epics-zen-phase3.md`
+- Architecture Design: `_bmad-output/initiative-zen-orch/architecture/architecture.md`
 - Repository Registry: `repos/registry.md`
 - Workflow Guide: `docs/CROSS-REPO-WORKFLOW.md`

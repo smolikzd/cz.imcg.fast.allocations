@@ -11,11 +11,10 @@ The project follows a **Hybrid Planning Repository** structure:
 ```
 cz.imcg.fast.allocations/     ← Planning & Coordination (THIS REPO)
 ├── _bmad/                     ← BMAD methodology artifacts
-│   ├── bmm/workflows/         ← BMAD workflow definitions
 │   └── _memory/               ← Constitution, config, project memory
 ├── _bmad-output/              ← Generated planning artifacts
-│   ├── planning-artifacts/    ← Epics, sprints, stories
-│   └── implementation-artifacts/ ← Sprint status, implementation plans
+│   ├── initiative-*/          ← Ticket trees: epics, stories, plans
+│   └── backlog/               ← Stories and bugs outside epics
 ├── docs/                      ← Cross-repo documentation
 │   ├── architecture/          ← System architecture decisions
 │   └── migration-reviews/     ← Migration analysis documents
@@ -57,7 +56,7 @@ cz.imcg.fast.ovysledovka/     ← Implementation Code Repository
 
 **Total**: 18/19 stories completed (95% completion rate)
 
-See `_bmad-output/implementation-artifacts/sprint-status.yaml` for detailed status.
+Run `tickets.py status` on `_bmad-output/initiative-alloc-process` for detailed status (the old `sprint-status.yaml` is in its `archive-v6/`).
 
 ## Constitution
 
@@ -75,8 +74,8 @@ See `_bmad/_memory/constitution.md` for full details.
 
 ### For New Features or Changes:
 
-1. **Plan in this repo**: Create epics/stories in `_bmad-output/planning-artifacts/`
-2. **Update sprint status**: Track progress in `_bmad-output/implementation-artifacts/sprint-status.yaml`
+1. **Plan in this repo**: Create epics/stories in `_bmad-output/initiative-*/tickets/` (use `bmad-agent-po`)
+2. **Update story status**: Track progress in the story plan files (see `AGENTS.md` section 5)
 3. **Implement in code repos**: 
    - Framework changes → `cz.imcg.fast.planner`
    - Business logic → `cz.imcg.fast.ovysledovka`
@@ -125,8 +124,8 @@ git clone https://github.com/smolikzd/cz.imcg.fast.ovysledovka.git
 ## Maintenance
 
 - **Constitution updates**: Edit in planning repo, sync to code repos via `repos/sync-constitution.sh`
-- **Sprint planning**: All planning happens in `_bmad-output/planning-artifacts/`
-- **Status tracking**: Single source of truth in `_bmad-output/implementation-artifacts/sprint-status.yaml`
+- **Sprint planning**: All planning happens in the ticket trees under `_bmad-output/`
+- **Status tracking**: Single source of truth is the ticket tree, read with `tickets.py status`
 
 ## Contact
 

@@ -107,20 +107,19 @@ This copies `_bmad/_memory/constitution.md` to:
 - `../cz.en.orch/src/zen_orch/.constitution.md`
 
 ### Planning Artifact Sync
-When creating new stories/tasks in `_bmad-output/planning-artifacts/`, ensure they reference the correct repository for implementation.
+When creating new stories/tasks as tickets in `_bmad-output/initiative-*/tickets/` or `_bmad-output/backlog/`, ensure they reference the correct repository for implementation.
 
 ### Status Sync
 After completing work in code repositories:
-1. Update `_bmad-output/implementation-artifacts/sprint-status.yaml`
+1. Update the story plan file (status `done` and a `## Delivery` section) in the ticket tree under `_bmad-output/`
 2. Commit git hashes of completed work for audit trail
 3. Document any learnings in this planning repo
 
 ## Development Workflow
 
 1. **Planning Phase** (in THIS repo):
-   - Create epics in `_bmad-output/planning-artifacts/epics-*.md`
-   - Create sprint plans in `_bmad-output/planning-artifacts/sprint-N-*.md`
-   - Update sprint status in `_bmad-output/implementation-artifacts/sprint-status.yaml`
+   - Create epics and stories with `bmad-agent-po` in `_bmad-output/initiative-*/tickets/`
+   - Check status with `tickets.py status` (see `AGENTS.md` section 5)
 
 2. **Implementation Phase** (in CODE repos):
    - Framework changes → `cz.imcg.fast.planner`
@@ -128,7 +127,7 @@ After completing work in code repositories:
    - Follow constitution principles (consult mcp-sap-docs, DDIC-first, etc.)
 
 3. **Completion Phase** (back to THIS repo):
-   - Update sprint status with completion dates
+   - Update story plans with completion dates and commit hashes
    - Document learnings in `docs/`
    - Archive sprint artifacts
 
@@ -138,8 +137,8 @@ After completing work in code repositories:
 cz.imcg.fast.allocations/              # Planning Repository (THIS)
 ├── _bmad/_memory/constitution.md      # SOURCE OF TRUTH for constitution
 ├── _bmad-output/
-│   ├── planning-artifacts/            # Epics, sprints, stories
-│   └── implementation-artifacts/      # Sprint status, plans
+│   ├── initiative-*/                  # Ticket trees: epics, stories, plans
+│   └── backlog/                       # Stories and bugs outside epics
 └── repos/
     ├── registry.md                    # THIS FILE
     └── sync-constitution.sh           # Constitution sync script

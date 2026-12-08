@@ -615,7 +615,7 @@ CONSTANTS gc_status_running TYPE zfi_process_status VALUE 'R'.
 - Code changes go to ONE of two repos — never this planning repo:
   - `cz.imcg.fast.planner` — framework changes (`ZFI_PROCESS` package)
   - `cz.imcg.fast.ovysledovka` — allocation step + dashboard changes (`ZFI_ALLOC_PROCESS` package)
-- After completing a story, update `sprint-status.yaml` with commit hash and target repository
+- After completing a story, update the story plan (`status: done` and a `## Delivery` section) with commit hash and target repository
 
 ### abapGit Workflow
 
