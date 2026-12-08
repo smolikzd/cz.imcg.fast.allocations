@@ -413,9 +413,12 @@ This planning repo contains no ABAP, so here ARC-1 is used mainly to **read and 
   `release_recursive`, `delete`, `reassign`, `create`) unless the user explicitly asks for that
   exact action in that message. Listing and reading is fine. Never choose a transport on your
   own; ask which one to use.
-- **Sync rule**: run `abapGit pull` before starting an ARC-1 edit session and again after
-  finishing a logical unit of work (a story, a fix). Git is an intentionally lagging mirror of
-  SAP, not edited in parallel with ARC-1.
+- **Sync rule**: the agent does not ask for an `abapGit pull` before an ARC-1 edit session.
+  Instead, before editing an object, the agent reads it from SAP (`SAPRead`, and the transport
+  or version info when available) to check that nobody changed it unexpectedly, and reports any
+  surprise. Then the agent edits in SAP. After a logical unit of work (a story, a fix) the agent
+  asks the user to stage and push the changes from SAP with abapGit. Git is an intentionally
+  lagging mirror of SAP, not edited in parallel with ARC-1.
 - **SAP-first push for ABAP repos**: after ARC-1 edits the agent does **not** commit or push
   ABAP files itself. The user stages and pushes from SAP with abapGit, then says "pushed". The
   agent then runs `git pull`, compares the result with SAP (`SAPRead`) and with the story
