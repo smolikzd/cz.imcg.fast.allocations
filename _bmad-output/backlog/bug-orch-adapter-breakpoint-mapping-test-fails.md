@@ -10,7 +10,7 @@ refined: false
 hitl: false
 risk: low
 severity: P3
-target_repository: ovysledovka
+target_repository: ovysledovka   # adapter; the test class is in package ZEN_ORCH (repository cz.en.orch)
 constitution_principles:
   - "Principle V - Error Handling"
 ---
@@ -35,7 +35,7 @@ The adapter was changed in transport `F4DK913979` (2026-04-29) from "failed" to 
 
 ## Acceptance Criteria
 
-- **BUG-01 — Mapping decided:** WHEN a process reaches status BREAKPOINT, the adapter shall return the status named in this ticket's Decision line.
+- **BUG-01 — Mapping decided:** WHEN a process reaches status BREAKPOINT, the adapter shall return the status "running".
 - **BUG-02 — Test agrees:** WHEN the unit tests of `ZCL_EN_ORCH_HEALTH_CHK_QUERY` run, all tests shall pass.
 - **BUG-03 — No-change proof:** IF the reproduction passes on current code, THEN the implementer shall record proof in `Notes` (superseding `BUG-01` and `BUG-02`).
 
@@ -46,5 +46,7 @@ The adapter was changed in transport `F4DK913979` (2026-04-29) from "failed" to 
 
 ## Notes
 
-- Open question: which mapping is intended, "running" (keep polling) or "failed"? The user must decide. The old F4P code and the test say "failed".
+- Change needed: only the test `TEST_ADPT_MAP_STATUS_BRKPOINT` (expected value F becomes R). No adapter change.
+
+- Decision: 2026-12-08, the user chose "running" (keep polling). The unit test shall expect "running". The code in F4D stays as it is.
 - Risk if "running" stays: a forgotten breakpoint shows as running in ZEN_ORCH and is never reported as an error.
