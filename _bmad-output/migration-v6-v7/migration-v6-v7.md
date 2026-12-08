@@ -106,13 +106,9 @@ Each item of the migration checklist will be run and recorded here after the mig
 - Orphans (spec files with no sprint-status entry) became done backlog items: EST-120, 126, 159, 167, 192, 205, 208, keboola bukrs filter, enhance TEST_BS_FLOW.
 - `zen-6-1` had no own key in sprint-status; it was added as done from the epic comment.
 
-## References outside the store (not edited, user to update)
+## References outside the store
 
-- `README.md` lines 17, 18, 60, 78, 79, 128, 129
-- `repos/registry.md` lines 110, 114, 121-123, 141, 142
-- `docs/CROSS-REPO-WORKFLOW.md` (many lines about `sprint-status.yaml` and `planning-artifacts`)
-- `docs/PROJECT-STATUS.md` lines 32, 223, 373-378
-- `_bmad-output/project-context.md` line 618
+Updated on 2026-12-08 at the user's request: `README.md`, `repos/registry.md`, `docs/CROSS-REPO-WORKFLOW.md`, `docs/PROJECT-STATUS.md`, `_bmad-output/project-context.md`.
 
 ## Checklist results
 
