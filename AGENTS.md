@@ -372,6 +372,89 @@ This planning repository tracks development for:
 
 ---
 
-**Version**: 1.1.0  
-**Last Updated**: 2026-04-12  
+## 14. Communication Style (user preference)
+
+- The user is not a native English speaker, but speaks and understands English well. Write so
+  that the text is easy to understand, even if it becomes a little longer.
+- Prefer clear, complete sentences over compact or sophisticated ones. Avoid idioms, slang,
+  rare words, and long chains of clauses in one sentence.
+- Keep the sentences balanced: not too short and choppy, not too long and dense. One main
+  idea per sentence.
+- Use technical terms where they are needed, but explain an unusual term briefly the first
+  time it appears.
+- Applies to chat replies, specs, stories, and any other document written for the user.
+- The user wants to practice English. When the user's message contains odd wording or a
+  grammar mistake, add a short correction at the end of the reply: the corrected sentence,
+  plus one brief reason. Do not correct clear typos. Do not let corrections delay or replace
+  the answer to the actual request. If the message has no real mistakes, add nothing.
+
+---
+
+## 15. Session Naming and Rename Tool
+
+- When a session's work is tied to a specific story key (e.g. `7.4`), rename the session title
+  to `{epic}.{story}: short summary` proactively, not only when asked. Sessions not tied to a
+  specific story (general questions, cross-cutting work) keep an ordinary descriptive title.
+- A session rename tool exists: `tools.opencode.session.rename({ title })`, called inside the
+  `execute` (Code Mode) tool. It is not a direct tool, so it may not appear in the normal tool
+  list. Omit `sessionID` to rename the current session.
+- Never say "I have no rename tool" without first running
+  `search({ query: "session rename title", namespace: "opencode" })` inside `execute`.
+
+---
+
+## 16. ARC-1 and abapGit
+
+ARC-1 is the MCP server that connects to the SAP system (tools `SAPRead`, `SAPContext`,
+`SAPWrite`, `SAPActivate`, `SAPTransport`, ...). abapGit is the link between SAP and GitHub.
+This planning repo contains no ABAP, so here ARC-1 is used mainly to **read and verify**.
+
+### Rules
+
+- **ARC-1 is the primary edit path** in the ABAP code repositories (live `SAPWrite` /
+  `SAPActivate`, much faster than local edit → abapGit push). Local `src/*` edits plus an
+  abapGit push are the **fallback only**, for object types ARC-1 cannot write.
+- In this planning repo use ARC-1 for evidence (source, DDIC, where-used, unit test results)
+  when writing stories and status reports. Do not write ABAP from here (see section 7).
+- **Never release a transport request or change its state** (`SAPTransport` `release`,
+  `release_recursive`, `delete`, `reassign`, `create`) unless the user explicitly asks for that
+  exact action in that message. Listing and reading is fine. Never choose a transport on your
+  own; ask which one to use.
+- **Sync rule**: run `abapGit pull` before starting an ARC-1 edit session and again after
+  finishing a logical unit of work (a story, a fix). Git is an intentionally lagging mirror of
+  SAP, not edited in parallel with ARC-1.
+- **SAP-first push for ABAP repos**: after ARC-1 edits the agent does **not** commit or push
+  ABAP files itself. The user stages and pushes from SAP with abapGit, then says "pushed". The
+  agent then runs `git pull`, compares the result with SAP (`SAPRead`) and with the story
+  intent, and reports any difference. This overrides the general push rule only for ABAP code
+  repos; non-ABAP repos and this planning repo keep the normal commit-and-push flow.
+- **Unit tests**: run ABAP Unit through ARC-1 instead of manually in SE38/SA38. Human tester
+  sign-off remains required only for ACs that need real system execution ARC-1 cannot assert
+  (UI, SM37 jobs, SE16 data inspection).
+- **Activation errors**: read the output of `SAPActivate` directly instead of asking the user
+  to copy SAP error text.
+- **DDIC drift check**: before trusting git as a baseline, compare git `.tabl.xml`/`.dtel.xml`
+  content with `SAPRead(type="TABL"|"DTEL")` (field names, order, data elements, key flags).
+
+### Known pitfalls
+
+- ARC-1 may be unable to write `TABL`, `DOMA`, `TTYP` or text elements (ADT 404), and
+  `SAPRead` of `DOMA`/`TTYP`/`ENQU` may 404 when the ICF service is not active. Change those
+  in git and pull with abapGit; verify them with `abapGit pull` + `git diff`.
+- ARC-1 `SAPWrite` on `PROG`/`CLAS` lints at v702 and rejects inline `DATA(...)`; pass
+  `lintBeforeWrite=false`, because the SAP syntax check at activation is the real check.
+- A literal `--` inside an XML comment breaks the abapGit import. Use `;` instead.
+- A UTF-8 BOM in a plain `.abap` file breaks the import (check with `xxd -l 3 <file>`), while
+  SAP itself adds the BOM to XML files on push. Never add it manually.
+- abapGit format: flat structures are `.tabl.xml` (not `.stru.xml`); data elements are
+  `.dtel.xml`; table types are `.ttyp.xml`; classes and interfaces are two files each (`.abap`
+  plus `.xml`); use lowercase file and folder names.
+- `abaplint` clean does not guarantee valid ABAP. Final syntax check is the SAP activation.
+- `mcp-sap-docs` `fetch(id=...)` accepts only an `id` returned by a previous `search` call.
+  Always run `search` first.
+
+---
+
+**Version**: 1.2.0  
+**Last Updated**: 2026-12-03  
 **Maintained By**: Zdenek Smolik

@@ -1,0 +1,639 @@
+# generated: 2026-04-04
+# last_updated: 2026-04-04
+# project: cz.imcg.fast.allocations
+# project_key: NOKEY
+# tracking_system: file-system
+# story_location: _bmad-output/implementation-artifacts
+
+# STATUS DEFINITIONS:
+# ==================
+# Epic Status:
+#   - backlog: Epic not yet started
+#   - in-progress: Epic actively being worked on
+#   - done: All stories in epic completed
+#
+# Epic Status Transitions:
+#   - backlog → in-progress: Automatically when first story is created (via create-story)
+#   - in-progress → done: Manually when all stories reach 'done' status
+#
+# Story Status:
+#   - backlog: Story only exists in epic file
+#   - ready-for-dev: Story file created in stories folder
+#   - in-progress: Developer actively working on implementation
+#   - review: Ready for code review (via Dev's code-review workflow)
+#   - done: Story completed
+#
+# Retrospective Status:
+#   - optional: Can be completed but not required
+#   - done: Retrospective has been completed
+#
+# WORKFLOW NOTES:
+# ===============
+# - Epic transitions to 'in-progress' automatically when first story is created
+# - Stories can be worked in parallel if team capacity allows
+# - SM typically creates next story after previous one is 'done' to incorporate learnings
+# - Dev moves story to 'review', then runs code-review (fresh context, different LLM recommended)
+#
+# SPRINT ASSIGNMENT (from epics-alloc-remediation.md):
+# =====================================================
+# Sprint 1 — Unblock the pipeline (all Critical):
+#   1-1, 1-2, 2-2, 4-2, 4-3, 5-3
+# Sprint 2 — Structural correctness (High / Moderate):
+#   2-1, 3-1, 3-2, 3-3, 4-1, 5-1, 5-2, 5-4
+# Sprint 3 — Wire Phase 3 + housekeeping:
+#   6-1, 7-1, 7-2, 7-3, 7-4
+#
+# ZEN_ORCH PROJECT (from epics.md):
+# ===================================
+# Epic 1: Repository Bootstrap & DDIC Foundation (stories 1.1–1.4)
+# Epic 2: Error Handling & Logging Infrastructure (stories 2.1–2.2)
+# Epic 3: Adapter Framework (stories 3.1–3.3)
+# Epic 4: Engine Core (stories 4.1–4.7)
+# Epic 5: APJ Scheduling & Performance Lifecycle (stories 5.1–5.3)
+# Epic 6: Integration Testing & Repository Finalization (stories 6.1–6.2)
+# Phase 2 (epics-zen-phase2.md):
+# Epic 7: Business State Registry — BSR (stories 7.1–7.6)
+# Phase 3 (epics-zen-phase3.md):
+# Epic 8: Three-Level Observability Dashboard (stories 8.1–8.5) — cz.en.orch
+# Epic 9: Planner Adapter ZCL_FI_ALLOC_ORCH_ADAPTER (stories 9.1–9.4) — ovysledovka
+
+generated: 2026-04-04
+last_updated: 2026-04-30  # EST-212 story added (reverse EST-208, enable CreateAndExecute for Cancelled)
+project: cz.imcg.fast.allocations
+project_key: NOKEY
+tracking_system: file-system
+story_location: _bmad-output/implementation-artifacts
+
+development_status:
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # PROJECT: ZFI_ALLOC_PROCESS — Migration Remediation (epics-alloc-remediation.md)
+  # ALL EPICS AND STORIES COMPLETED
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ── Epic 1: Unblock Pipeline Activation ──────────────────────────────────
+  epic-1: done
+  1-1-add-serial-mode-interface-stubs-to-init-phase1-corr-bche-phase3: done
+  1-2-remove-write-statement-from-corr-bche: done
+  epic-1-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 2: Fix LUW and Rollback Contract ────────────────────────────────
+  epic-2: done
+  2-1-implement-rollback-methods-in-phase1-phase2-corr-bche-phase3: done
+  2-2-fix-framework-bug-call-init-before-execute-substep-in-bgrfc-fm: done
+  epic-2-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 3: Functional Correctness — PHASE2 Substep Path ─────────────────
+  epic-3: done
+  3-1-move-mo-log-initialisation-from-execute-to-init-in-phase2: done
+  3-2-move-final-state-write-and-summary-logging-to-on-success-on-error-in-phase2: done
+  3-3-fix-phase2-catch-block-fall-through: done
+  epic-3-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 4: Functional Correctness — Data Integrity ──────────────────────
+  epic-4: done
+  4-1-restore-brand-hier1-filter-parameters-in-phase1-and-phase3: done
+  4-2-fix-init-execute-to-always-insert-allocation-state-row: done
+  4-3-fix-lt-items-memory-accumulation-in-corr-bche: done
+  epic-4-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 5: Error Handling and Observability ──────────────────────────────
+  epic-5: done
+  5-1-replace-message-type-e-with-raise-exception-in-phase1-phase2-phase3: done
+  5-2-implement-real-validate-guards-in-phase1-phase2-phase3-corr-bche: done
+  5-3-fix-lv-dummy-type-c-to-type-string-in-phase1-phase2-phase3: done
+  5-4-add-bal-log-initialisation-and-logging-to-corr-bche: done
+  epic-5-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 6: Wire Phase 3 into Pipeline ───────────────────────────────────
+  epic-6: done
+  6-1-wire-phase-3-step-into-process-definition: done
+  epic-6-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Epic 7: Code Quality and Housekeeping ────────────────────────────────
+  epic-7: done
+  7-1-remove-ms-context-dead-field-from-all-step-classes: done
+  7-2-update-class-header-comments-in-all-step-classes: done
+  7-3-delete-orig-dead-classes-from-system-and-repository: done
+  7-4-document-cleanup-old-instances-commit-intent: done
+  epic-7-retrospective: done  # Comprehensive retro covering all 7 epics (2026-03-10)
+
+  # ── Sprint 4: Process Logger Architecture ────────────────────────────────
+  epic-sprint-4: done  # Sprint 4 pseudo-epic grouping
+  sprint-4: done  # COMPLETED 2026-03-13: Logger architecture migration complete, deployed to SAP, runtime issue discovered (CDS view - not Sprint 4 related)
+  4-1-create-logger-infrastructure: done  # Interface + Implementation + Unit Tests (commits 957d429, 693684c, 8cc0881, 2026-03-11)
+  4-2-expand-message-classes: done  # ZFI_PROCESS: 50+ messages, ZFI_ALLOC: 21 messages (commits 915d407, 9e6fe0f, 2026-03-11)
+  4-3-integrate-logger-with-process-instance: done  # Logger lifecycle + ZFI_PROCESS/CORE architecture + test passing (commits 38d0f72, 1bf5577, 2026-03-11)
+  4-4-integrate-logger-with-bgrfc-substeps: done  # bgRFC substeps create separate logs, lifecycle logging (041/042/043), BALI test passing (commits fc57d23, 00cfd04, 4e22341, 2026-03-11)
+  4-5-migrate-step-code: done  # All 5 step classes migrated (97 messages), commits ada878b→6407889 (2026-03-12). Deployment fixes: 98cee55, 6b60259, 0addac0, 350f646, 2d87681, c818f92 (2026-03-13)
+  4-6-translation-to-english: done  # COMPLETED 2026-03-13: English translations added for ZFI_PROCESS (~30 msgs) and ZFI_ALLOC (~97 msgs) via SE63
+  4-7-integration-testing-and-regression: done  # Deployed to SAP, fixed 73 syntax errors + bgRFC deadlock + error message bug. Discovered CDS view issue (separate from Sprint 4) (2026-03-13)
+  4-8-documentation-and-training: done  # ADR-008 updated, Implementation Guide v1.1, Migration Guide v1.1, training presentation + cheat sheet (commits 0770d2e, a4d0870, 0284c5b, 4eb33ba, 2026-03-12)
+
+  # ── Parallel Track: Testing & Quality Assurance ──────────────────────────
+  epic-est-99: done  # EST-99 pseudo-epic grouping
+  est-99-bgrfc-error-propagation-test: done
+
+  # ── EST-101: Configurable BAL Object/Subobject per Process Type ──────────
+  epic-est-101: done  # EST-101 pseudo-epic grouping
+  est-101-configurable-bal-object-subobject: done
+
+  # ── EST-100: Configurable bgRFC Inbound Destination per Process Type ────
+  epic-est-100: done  # EST-100 pseudo-epic grouping
+  est-100-configurable-bgrfc-inbound-destination: done  # commit b85c1ca (planner), 2026-03-14
+
+  # ── Ad-hoc Bug Fix: AMDP cx_amdp_execution_failed escaping bgRFC substeps ──
+  fix-amdp-raising-clauses-all-methods: done  # commit 0ebb267 (ovysledovka), 2026-03-15
+  fix-amdp-phase2-catch-block: done  # commits 4da84ab+a0be59b (ovysledovka), 2026-03-14
+  fix-proc-test-cleanup: done  # commit 341184d (ovysledovka), 2026-03-14
+
+  # ── Story: Remove dead CONTEXT_DATA column from ZFI_PROC_INST ──────────────
+  story-remove-context-data: done  # commit 95e5b0f (planner), 2026-03-16
+
+  # ── EST-102: Parameter Hash Duplicity Check per Process Type ────────────────
+  epic-est-102: done  # EST-102 pseudo-epic grouping
+  est-102-parameter-hash-duplicity-check: done  # commits 91615fe, da56c89, 6cd73b1, c1088fb (planner), 2026-03-14/15
+
+  # ── Fix: Invalid table row selection (line_exists on method return) ──────────
+  fix-row-selection-line-exists: done  # commits 1ff4dd3, e541938, 0aeb4ea (planner), 2026-03-16
+
+  # ── ovysledovka: ZZ prefix SAP synchronization ───────────────────────────────
+  fix-ovysledovka-zz-prefix-sync: done  # commit 600195f (ovysledovka), 2026-03-16
+
+  # ── Story: Process Instance Insight — Parameter Projection & Business Status
+  story-process-insight-params-bs: done  # commit e27519e (planner), 2026-03-16
+
+  # ── Fix: Legacy zfi_alloc_phase_2 syntax error (logger type mismatch) ────────
+  fix-phase2-legacy-logger-type-mismatch: done  # commit 871472c (planner) + 6b18c7e (ovysledovka), 2026-03-16
+
+  # ── EST-106: Configurable Max Parallel Instances per Process Type ────────────
+  epic-est-106: done  # EST-106 pseudo-epic grouping
+  est-106-configurable-max-parallel-instances: done  # commits e55eaaa, e762ff2, a137f1b (planner), 2026-03-16
+
+  # ── EST-110: SUPERSEDED status and COMPLETED duplicate block ─────────────
+  epic-est-110: done  # EST-110 pseudo-epic grouping
+  est-110-superseded-status-completed-duplicate-block: done  # commit 0a55cb8 (planner), 2026-03-17
+
+  # ── EST-121: APJ Background Execution & Lifecycle Enhancement ─────────────
+  epic-est-121: done  # EST-121: APJ Background Execution & Lifecycle Enhancement
+  est-121-1-ddic-foundation: done  # Commits: 18f78f3, 2859d60, b9d8508 (planner), 2026-03-19
+  est-121-2-job-class-and-catalog: done  # Commits: 144b74e, be384ce, bb96ae6, 8758833 (planner), 2026-03-19
+  est-121-3-status-constants-and-request-methods: done  # Commit: c09b495 (planner), 2026-03-20
+  est-121-4-lifecycle-extensions: done  # Commit: 687f414 (planner), 2026-03-21
+  est-121-5-manager-delegation-and-job-status: done  # Commit: 04e43e7 (planner), 2026-03-24
+  est-121-6-guard-extensions-and-unit-tests: done  # Commits: b749002→6e75128 (planner), 2026-03-24
+
+  # ── EST-125: Fix Export Step BAL Logging ──────────────────────────────────
+  epic-est-125: done  # EST-125 pseudo-epic grouping
+  est-125-fix-export-step-bal-logging: done  # commit d522096 (ovysledovka), 2026-03-24
+
+  # ── EST-127: APJ Job Catalog per Process Type (Mode 3 Framework) ──────────
+  epic-est-127: done  # EST-127 pseudo-epic grouping
+  est-127-apj-job-base-safety-net-log: done  # commit be3a156 (planner), 2026-03-25
+  est-127-apj-assign-to-appl-job: done  # commit ae271fd (planner), 2026-03-25
+
+  # ── EST-129: Allocation APJ Job Catalogs and Templates ────────────────────
+  epic-est-129: done  # EST-129 pseudo-epic grouping
+  est-129-alloc-apj-job-catalogs: done  # commit 0eb39da (ovysledovka), 2026-03-26
+
+  # ── Follow-on: Fail-Hard Logger Hardening ─────────────────────────────────
+  fail-hard-logger-planner: done  # commits 40709e8, 6e657a4 (planner), 2026-03-26
+  fail-hard-logger-ovysledovka: done  # commit e52dbac (ovysledovka), 2026-03-26
+
+  # ── Follow-on: ABAP Unit Test Reliability ─────────────────────────────────
+  ut-fix-health-check-restructure: done  # commit fe293b3 (planner), 2026-03-27
+  ut-fix-apj-e2e-polling-timeout: done  # commits 570c204, 893d379 (planner), 2026-03-27
+
+  # ── EST-132: Allocation Dashboard ─────────────────────────────────────────
+  epic-est-132: done  # EST-132: Allocation Dashboard
+  est-132-dashboard-list-report: done  # Commits up to 423d3cb (ovysledovka), 2026-03-28
+  est-132-object-page-step-details: done  # Commits up to 956e4ec (ovysledovka), 2026-03-28
+  est-132-ui-refinements: done  # Commits 68e4e4c→75af5c1 (ovysledovka), 2026-03-29
+
+  # ── EST-134: Process Management Actions on Allocation Dashboard ──────────
+  epic-est-134: done
+  est-134-alloc-dashboard-process-actions: done  # 10 commits (ovysledovka) + 1 (planner), 2026-03-29/30
+  fix-message-030-wrong-in-dashboard-handler: done  # planner 4a35ac4, ovysledovka 9db92a1, 2026-03-31
+
+  # ── EST-136: Dashboard Lifecycle Actions & RESTREQ Bug Fix ───────────────
+  epic-est-136: done  # All 9 implementation tasks + 8 ACs verified (2026-03-31)
+  est-136-dashboard-lifecycle-actions-restreq-fix: done  # ovysledovka c5f94f9 + planner 3590d4b, 2026-03-30/31
+
+  # ── Deferred work backlog (Linear EST-139 through EST-147) ───────────────
+  est-139-verify-est-136-sprint-status-and-acs: done  # Completed 2026-03-31
+  est-140-cx-root-not-caught-in-saver: done  # Commit: ovysledovka e18dcf3, 2026-03-31
+  est-141-dashboard-createprocess-after-supersede: done  # Closed: EST-136 covers this; AC7 UT: planner 2ec42c6, 2026-03-31
+  est-142-cds-base2-missing-sales-fields: done  # Fields already present — closed 2026-03-31
+  est-143-parallel-limit-bypassed-apj: done  # Commit: planner 09580d8, 2026-03-31
+  est-144-bal-logger-flush-interval: done  # Commit: planner 7d29aae, 2026-03-31
+  est-145-server-side-status-validation: done  # Commit: ovysledovka 125dd91, 2026-03-31
+  est-146-extract-status-constants: done  # Commit: ovysledovka 125dd91, 2026-03-31
+  est-147-verify-est-132-deferred-items: done  # Code-verified 2026-03-31
+
+  # ── EST-116: Step-Level Breakpoint API ───────────────────────────────────
+  epic-est-116: done  # EST-116: Step-Level Breakpoint API
+  est-116-breakpoint-feature: done  # commits 9613f36→b38b29e (planner), 2026-03-31
+  est-116-dashboard-ui: done  # commits ea01b98→2ab1690 (ovysledovka), 2026-04-01; fix f3ce530 (planner)
+
+  # ── EST-138: Dashboard Duration Visibility ───────────────────────────────
+  epic-est-138: done  # EST-138: Dashboard Duration Visibility
+  est-138-dashboard-duration-visibility: done  # commits 61dd3c5, ba1c904, 4c8a170 (ovysledovka) + cceae34, 74e184f (planner/ovysledovka), 2026-04-01
+
+  # ── EST-150/151/152: Dashboard Filter UX & Action Confirmations ──────────
+  epic-est-150-151-152: done  # Linear: EST-150, EST-151, EST-152 closed 2026-04-01
+  est-150-151-152-dashboard-filter-ux-and-action-confirmations: done  # commits 006b3a9, 4d1aeed (ovysledovka), 2026-04-01
+
+  # ── bgRFC Destination Suspend/Resume Utility ─────────────────────────────
+  bgrfc-dest-manage: done  # commit 450a137 (planner), 2026-04-03. Linear: EST-157
+
+  # ── EST-161: Fix stale ended_at on process restart ───────────────────────
+  est-161-fix-stale-ended-at-on-process-restart: done  # commit 02dbd00 (planner), 2026-04-08
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # PROJECT: ZEN_ORCH — Process Orchestration Engine (epics.md)
+  # Target repository: cz.en.orch
+  # Phase: 1 (Foundation + Engine + Adapters). Phase 2 (BSR, Dashboard) deferred.
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ── Epic 1: Repository Bootstrap & DDIC Foundation ───────────────────────
+  zen-epic-1: done  # Code review complete + patches applied 2026-04-04
+  zen-1-1-initialize-repository-and-package-scaffold: done
+  zen-1-2-create-zen-orch-domains: done
+  zen-1-3-create-data-elements-structures-and-table-types: done
+  zen-1-4-create-database-tables: done
+  zen-epic-1-retrospective: optional
+
+  # ── Epic 2: Error Handling & Logging Infrastructure ──────────────────────
+  zen-epic-2: done
+  zen-2-1-create-message-class-and-exception-class: done  # code review patches applied 2026-04-04
+  zen-2-2-create-logger-interface-and-bal-implementation: done  # code review patches applied 2026-04-04
+  zen-epic-2-retrospective: optional
+
+  # ── Epic 3: Adapter Framework ────────────────────────────────────────────
+  zen-epic-3: done
+  zen-3-1-create-adapter-interface: done  # code review patches applied 2026-04-04
+  zen-3-2-create-adapter-factory: done  # code review patches applied 2026-04-04
+  zen-3-3-create-mock-adapter: done  # code review patches applied 2026-04-04
+  zen-epic-3-retrospective: optional
+
+  # ── Epic 4: Engine Core ───────────────────────────────────────────────────
+  zen-epic-4: done
+  zen-4-1-create-engine-singleton-with-status-constants: done  # code review patches applied 2026-04-04
+  zen-4-2-implement-performance-creation-and-score-snapshot: done  # create_performance + snapshot_score; tests passed (cz.en.orch 314f2d9, 2026-04-04); code review complete 2026-04-08 — 0 patches, 5 items deferred
+  zen-4-3-implement-json-parameter-resolution: done  # code review patches applied 2026-04-04
+  zen-4-4-implement-sequential-step-dispatch-and-polling: done  # dispatch_step + poll_step_status + 3 unit tests (cz.en.orch 99ff18a, 2026-04-04); code review complete 2026-04-08 — 6 patch areas applied; BH-4-4-5 permanent-error classification RESOLVED 2026-04-08
+  zen-4-5-implement-gate-evaluation-and-loop-advancement: done  # evaluate_gate + advance_loop + health checks (cz.en.orch 5714643, 2026-04-05); code review complete 2026-04-08 — 10 patches applied (incl. critical LOOP clobber F7); evaluate_gate FAILED/CANCELLED infinite-loop RESOLVED 2026-04-08
+  zen-4-6-implement-run-until-blocked-sweep: done  # commit 264bbdc (cz.en.orch), 2026-04-05
+  zen-4-7-implement-breakpoint-paused-support: done  # code review patches applied 2026-04-05
+  zen-epic-4-retrospective: optional
+
+  # ── Epic 5: APJ Scheduling & Performance Lifecycle ───────────────────────
+  zen-epic-5: done  # All 3 stories done, code review complete (2026-04-06)
+  zen-5-1-create-apj-sweep-job-class: done
+  zen-5-2-implement-schedule-driven-performance-creation: done  # all patches + decisions resolved (2026-04-06)
+  zen-5-3-implement-cancel-and-restart-lifecycle-operations: done  # code review complete: 9 patches applied, DDIC last_fired_ts added (2026-04-06)
+  zen-epic-5-retrospective: optional
+
+  # ── Epic 6: Integration Testing & Repository Finalization ────────────────
+  zen-epic-6: done  # zen-6-1 done; zen-6-2 done (code review + all patches applied 2026-04-06)
+
+  zen-6-2-integration-test-program-and-repository-finalization: done  # Code review complete; P1–P13 patched (2026-04-06); T12 resolved — ZEN_ORCH_TEST deleted (overlap with unit tests/health check); unit tests + health check successfully run in SAP
+  zen-epic-6-retrospective: optional
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # ZEN_ORCH PHASE 2 — Business State Registry (BSR)
+  # Planning: epics-zen-phase2.md (2026-04-09)
+  # Target repository: cz.en.orch
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ── Epic 7: Business State Registry (BSR) ────────────────────────────────
+  zen-epic-7: in-progress
+  zen-7-1-bsr-ddic-foundation:
+    status: "done"
+    completion_date: "2026-04-09"
+    commit_hash: "7cb0f2e"
+    commit_repository: "cz.en.orch"
+    notes: "BSR DDIC Foundation (domains, elements, BSR table) implemented and reviewed."
+  zen-7-2-zif-en-orch-bsr-interface: done
+  zen-7-3-zcl-en-orch-bsr-implementation:
+    status: "done"
+    completion_date: "2026-04-09"
+    commit_hash: "4d82c45"
+    commit_repository: "cz.en.orch"
+    notes: "ZCL_EN_ORCH_BSR + ZIF_EN_ORCH_BSR + overview DDIC. Review patches: bsr_invalid_param guard (msg 072), score_id on collision, deregister error guard, msag indent normalised."
+  zen-7-4-engine-integration-collision-and-bsr-lifecycle:
+    status: "done"
+    completion_date: "2026-04-09"
+    commit_hash: "7258f69"
+    commit_repository: "cz.en.orch"
+    notes: "Collision detection + BSR register/deregister lifecycle. Review patches: BUG-1 register missing iv_perf_uuid+iv_score_id (CRITICAL), BUG-2 deregister missing iv_perf_uuid (CRITICAL), BUG-3 cancel_performance missing BSR deregister (IMPORTANT), BUG-4 XML indentation normalised."
+  zen-7-5-prereq-gate-engine-support: done  # all 6 review patches applied (P1-P6)
+  zen-7-6-unit-tests-bsr-and-prereq-gate: done  # code review: 5 patches applied (F-A AC4 assert_subrc, F-B AC2 textid, F-C AC10 textid, F-D RISK LEVEL DANGEROUS, F-K AC3 count), 4 deferred, 7 dismissed
+  zen-epic-7-retrospective: optional
+
+  # ── ZEN_ORCH Unit Test Bug-Fix (post zen-7-6) ────────────────────────────
+  # All 21 LTCL_HEALTH_CHK_QUERY tests in ZCL_EN_ORCH_HEALTH_CHK_QUERY were
+  # failing. Fixed across 5 commits (20a12ba→a85e2be) on 2026-04-10.
+  # Key fixes:
+  #   - TEST_CREATE_PERFORMANCE: assert changed to expect status=P (PENDING)
+  #   - TEST_POLL_STEP_RESILIENT: adapter_not_registered reclassified as transient
+  #   - TEST_PREREQ_GATE: bsr_key STRING overflow → CONV zen_orch_de_bsr_key()
+  #   - TEST_PREREQ_GATE: COMMIT WORK AND WAIT added before create_performance
+  #   - TEST_PREREQ_GATE: IS INITIAL guard added in evaluate_prereq_gate
+  #   - TEST_PREREQ_GATE: prereq UUID create_uuid_c32→x16 (CHAR32→RAW16)
+  #   - TEST_PREREQ_GATE: prereq perf status PENDING→PAUSED (prevent sweep auto-complete)
+  #   - TEST_PREREQ_GATE: params_hash added to prereq perf INSERT
+  #   - TEST_PREREQ_GATE: created_at TIMESTAMPL overflow → sy-datum (DATS fields)
+  zen-orch-unit-test-bugfix-all-21-green: done  # commits 20a12ba→a85e2be (cz.en.orch), 2026-04-10
+
+  # ── Transport cleanup (stale ZEN_ORCH_* table names in TR object list) ────
+  fix-transport-stale-zen-orch-table-entries: done  # Moot — transport already released to production (2026-04-10)
+
+  # ════════════════════════════════════════════════════════════════════════════
+  # ZEN_ORCH PHASE 3 — Dashboard & Planner Adapter
+  # Planning: epics-zen-phase3.md (2026-04-10)
+  # Epic 8 target repository: cz.en.orch
+  # Epic 9 target repository: cz.imcg.fast.ovysledovka
+  # ════════════════════════════════════════════════════════════════════════════
+
+  # ── Epic 8: Three-Level Observability Dashboard ───────────────────────────
+  zen-epic-8: done
+  zen-8-1-timing-ddic-and-engine-wiring:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "415bbcd"
+    commit_repository: "cz.en.orch"
+    notes: "Created ZEN_ORCH_DE_TIMESTAMP dtel; added STARTED_AT/ENDED_AT to perf+step tables and s_perf_step structure; full timing wiring in engine (dispatch_step, advance_performance, sweep_all, cancel_performance, poll_step_status). Code review patches applied 2026-04-11: Patch1 dtel domain TIMESTAMPL, Patch2 retype 8 engine vars to timestampl, Patch3 split poll_step_status UPDATE (ended_at terminal-only), Patch4 cancel_performance bulk-stamp step ended_at, Patch5 sweep_all fail-stop bulk-stamp step ended_at, Patch6 advance_performance COMPLETED path AND ended_at IS NULL guard, Patch7 restart_performance clears started_at+ended_at on steps and started_at on perf (D1 decision)."
+  zen-8-2-interface-cds-views:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "fddda9f"
+    commit_repository: "cz.en.orch"
+    notes: "Created ZEN_ORCH_I_PERF and ZEN_ORCH_I_P_STEP interface CDS views. Fix commit fddda9f resolves activation errors. Code review patches applied 2026-04-11: Patch8 get_instance_features ls_failed check, Patch9 ZEN_ORCH_I_PERF DurationSec GREATEST(0,...) guard, Patch10 ZEN_ORCH_I_P_STEP DurationSec GREATEST(0,...) guard + @EndUserText.label on PerfUuid."
+  zen-8-3-consumption-cds-view-and-association:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "3d8edbc"
+    commit_repository: "cz.en.orch"
+    notes: "ZEN_ORCH_C_PERF and ZEN_ORCH_C_P_STEP consumption views. Fixed label too long, replaced Semantics.url with UI.lineItem type #WITH_URL, removed redundant CAST to INT1. Code review patches applied 2026-04-11: Patch11 mask ParamsJson with '***' in ZEN_ORCH_C_PERF + add @UI.identification action button annotations, Patch12 @Semantics.url: true on WorkUnitHandle in ZEN_ORCH_C_P_STEP (D4 decision: mask ParamsJson; D3 decision: @Semantics.url on WorkUnitHandle)."
+  zen-8-4-rap-bdef-with-actions:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "16fd742"
+    commit_repository: "cz.en.orch"
+    notes: "BDEF ZEN_ORCH_C_PERF with cancel/restart/resume instance actions, instance features gate, global auth. Behavior pool ZCL_EN_ORCH_BP_PERF delegates to engine methods. Code review patches applied 2026-04-11: Patch13 add DurationSec+StatusCriticality to field(readonly) in both BDEF entities, Patch14 remove ABSTRACT keyword from ZCL_EN_ORCH_BP_PERF class definition (D5 resolved)."
+  zen-8-5-service-binding-and-smoke-test:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "5ae15be"
+    commit_repository: "cz.en.orch"
+    notes: "Service definition ZEN_ORCH_UI_PERF and OData V4 binding ZEN_ORCH_UI_PERF_O4. Dashboard visible in Fiori Elements preview."
+  zen-epic-8-retrospective: optional
+
+  # ── Epic 9: Planner Adapter ───────────────────────────────────────────────
+  zen-epic-9: done  # All stories done — zen-9-4 E2E confirmed by tester 2026-04-17
+  zen-9-1-adapter-start-get-status:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "594aae2"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    notes: "ZCL_FI_ALLOC_ORCH_ADAPTER: start + get_status methods. Fixed init struct (zfi_alloc_process_params), field names (allocation_id, export). Added adapter_poll_failed textid to ZCX_EN_ORCH_ERROR (cz.en.orch e027652). Code review 2026-04-11: D5 (exception boundary) + D8 (textid) dismissed — already correct in actual code."
+  zen-9-2-adapter-cancel-restart-get-result-get-detail-link:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "594aae2"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    notes: "cancel, restart, get_result, get_detail_link methods. Committed together with zen-9-1. Code review 2026-04-11: D6 (missing commit) + D7 (stale handle) dismissed — cancel_process commits by default; restart reuses same instance."
+  zen-9-3-adapter-registration-and-smoke-score:
+    status: "done"
+    completion_date: "2026-04-11"
+    commit_hash: "af506cf"
+    commit_repository: "cz.en.orch"
+    notes: "ZEN_ORCH_SETUP.prog.abap: idempotent MODIFY-based setup. Registers ZFI_PROCESS adapter, ALLOC_STEP score, single STEP row. Code review 2026-04-11: Patch A (parse_handle: NS→prefix-at-pos-0, +12→+lv_prefix_len, empty guard via length check) + Patch B (map_status: SKIPPED→completed, BREAKPOINT→failed) applied to zcl_fi_alloc_orch_adapter.clas.abap in cz.imcg.fast.ovysledovka."
+  zen-9-4-end-to-end-integration-test:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "dbad9e1"
+    commit_repository: "cz.en.orch"
+    notes: "E2E confirmed by tester. All 16 bugs + EST-186/188/189 sub-issues fixed and verified. Performance status propagation fix (FAILED steps → perf FAILED) also applied. Linear: EST-168 closed."
+  zen-epic-9-retrospective: optional
+
+  # ── ZEN_ORCH Live Integration: ZEN_ORCH_SETUP enhancements ───────────────
+  # ZEN_ORCH_SETUP.prog.abap updated to support real params via selection screen
+  # and optional p_sweep flag to create a performance and trigger sweep_all().
+  # Target: cz.en.orch
+  zen-live-setup-selscreen-sweep:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "26012e1"
+    commit_repository: "cz.en.orch"
+    notes: "Selection screen B1 (p_bukrs/p_gjahr/p_period/p_alloc/p_export) + B2 (p_cancel/p_sweep). p_cancel cancels all active ALLOC_STEP performances (status P or R) before new run — prevents collision error. p_sweep=X creates ALLOC_STEP performance and calls sweep_all() to dispatch via ZCL_FI_ALLOC_ORCH_ADAPTER."
+
+  # ── ZEN_ORCH Engine: 8x TYPE timestamp → timestampl + BAL flush on sweep fail ─
+  fix-zen9-engine-8x-timestamp-and-bal-flush:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "b062210"
+    commit_repository: "cz.en.orch"
+    notes: "Fixed 8 vars (lv_sweep_fail_ts, lv_cancel_ts, lv_perf_end_ts, lv_step_ts, lv_perf_ts, lv_perm_fail_ts, lv_poll_ts, lv_step_ended_at) from TYPE timestamp (DEC15) to TYPE timestampl (DEC21) — silent truncation on TIMESTAMPL table fields. Added get_logger()->save() after log_exception() in sweep_all CATCH — failures now persist to SLG1."
+
+  # ── ZEN_ORCH Phase 3 — Bug Fixes & Real Adapter Integration (post zen-9-4) ──
+  fix-zen9-mv-adapter-type-literal:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "1793988"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    notes: "Fixed 7x mv_adapter_type = gc_handle_prefix (TYPE string) → literal 'ZFI_PROCESS' (TYPE zen_orch_de_adapter_type). Root cause of F status."
+  fix-zen9-engine-lv-initial-ts-type:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "f5e3070"
+    commit_repository: "cz.en.orch"
+    notes: "Fixed lv_initial_ts TYPE timestamp → TYPE timestampl in restart_performance (DEC15 vs DEC21 truncation)."
+  fix-zen9-diag-prog-xml-companion:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "eea66eb"
+    commit_repository: "cz.en.orch"
+    notes: "Created zen_orch_diag.prog.xml companion — abapgit was ignoring the program without it."
+  fix-zen9-diag-section-3b-direct-adapter-call:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "cd91448"
+    commit_repository: "cz.en.orch"
+    notes: "Added Section 3b to ZEN_ORCH_DIAG: calls adapter->start() directly to surface exact exception text."
+  fix-zen9-check-restart-perf-assertions:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "0f732e5"
+    commit_repository: "cz.en.orch"
+    notes: "Strengthened check_restart_performance: asserts perf.started_at IS INITIAL and 0 step rows with non-null started_at/ended_at."
+  fix-zen9-alloc-adapter-unit-tests:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "70bc22c"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    notes: "Created ZCL_FI_ALLOC_ORCH_ADAPTER test class: 12 unit tests (parse_handle x4, map_status x7, start_missing_process_type x1). FRIENDS added to class definition."
+  zen-9-5-alloc-adapter-real-health-check:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "bd77ee2"
+    commit_repository: "cz.en.orch"
+    notes: "Added ALLOC_ADAPTER_REAL health check (Phase 15) to ZCL_EN_ORCH_HEALTH_CHK_QUERY. Calls real ZCL_FI_ALLOC_ORCH_ADAPTER->start() with ALLOCATIONS process type. GREY if ZFI_PROC_TYPE not configured, GREEN if handle=ZFI_PROCESS:<id>+status=R+cancel succeeds. Unit test asserts NOT RED. Also added test_alloc_adapter_real FOR TESTING in testclasses."
+
+  # ── EST-185: resolve_params sXML uppercase key bug ──────────────────────────
+  est-185-resolve-params-sxml-uppercase-keys:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "031003d"
+    commit_repository: "cz.en.orch"
+    notes: "sXML cl_sxml_string_reader returns element names in UPPERCASE. XCO JSON builder emitted uppercase keys (e.g. PROCESS_TYPE) which /ui2/cl_json=>deserialize with pretty_mode-low_case could not map to struct fields. Applied to_lower() at both parse sites in resolve_params (score-level ~line 1285 + step-level ~line 1316). Partial fix only — to_lower() applied to element type name ('str') not JSON key. Root cause discovered later (EST-186). Linear: EST-185 (child of EST-168)."
+
+  # ── EST-187: RAP LOCK handler missing on ZEN_ORCH_C_PERF ────────────────────
+  est-187-rap-lock-handler-not-implemented:
+    status: "done"
+    completion_date: "2026-04-12"
+    commit_hash: "3a6b480"
+    commit_repository: "cz.en.orch"
+    notes: "BDEF declares lock master but lhc_perf had no FOR LOCK method. RAP strict(2) requires it. Added empty lock handler — no-op correct since all fields readonly and engine owns LUW. Fixes CX_RAP_HANDLER_NOT_IMPLEMENTED short dump on Cancel/Restart/Resume dashboard actions. Linear: EST-187 (child of EST-168)."
+  est-186-resolve-params-sxml-element-type-not-json-key:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "2005bc2"
+    commit_repository: "cz.en.orch"
+    notes: "State-machine sXML loop using get_value() on name attribute. Confirmed fixed by tester. Linear: EST-186 closed."
+
+  # ── EST-188: BDEF action names lowercase → PascalCase ───────────────────────
+  est-188-bdef-action-names-pascalcase:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "e2314ba"
+    commit_repository: "cz.en.orch"
+    notes: "Actions renamed to PascalCase with external camelCase aliases. Confirmed fixed by tester. Linear: EST-188 closed."
+
+  # ── EST-193: Allow restart_performance from CANCELLED status ────────────────
+  est-193-restart-from-cancelled:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "b67dfe7"
+    commit_repository: "cz.en.orch"
+    notes: "Extended restart_performance: T1.2 guard accepts FAILED or CANCELLED; T1.3 adds second UPDATE for CANCELLED steps (sum dbcnt); T1.4 clears ended_at on perf row (started_at left intact). get_instance_features: RestartPerformance enabled for status X. Code verified in cz.en.orch — all spec tasks present. Linear: EST-193."
+  est-194-dashboard-ux-statustext-sort-startedat:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "31cc4bd"
+    commit_repository: "cz.en.orch"
+    notes: "Full TIMESTAMPL→DATS+TIMS split: ZEN_ORCH_DE_DATE/ZEN_ORCH_DE_TIME dtels added; perf/p_step/s_perf_step tables split started_at/ended_at to _on+_at pairs; sched table splits last_fired_ts to last_fired_on+last_fired_at; interface views rewritten with TSTMP_FROM_DATS computed fields + StatusText CASE; c_perf sorts by CreatedAt DESC, c_p_step shows StatusText+StartedAt+EndedAt; engine all SET patterns converted to CONVERT TIME STAMP INTO DATE/TIME; is_schedule_due signature changed to on/at params; health_chk_query adapted; diag prog SELECT lists updated. Linear: EST-194."
+  est-195-dashboard-ux-fix-timestamps-sort-order-job-reference:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "31cc4bd"
+    commit_repository: "cz.en.orch"
+    notes: "Same commit as EST-194 — CREATED_AT timestamp now comes from CREATED_ON+CREATED_AT (DATS+TIMS) pair fed through TSTMP_FROM_DATS in interface view, giving full datetime. Sort by CreatedAt DESC (never NULL). JobName exposed in c_perf at pos 25. Linear: EST-195."
+  est-189-commit-work-forbidden-in-rap-action:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "aed1f1d"
+    commit_repository: "cz.en.orch"
+    notes: "iv_skip_commit parameter added to cancel/restart/resume. Behavior pool passes abap_true. Confirmed fixed by tester. Linear: EST-189 closed."
+
+  # ── EST-197: Add delete() action to dashboard ───────────────────────────────
+  est-197-add-delete-action-to-dashboard:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "ddefeca"
+    commit_repository: "cz.en.orch"
+    notes: "DeletePerformance instance action. BDEF + side effects; engine delete_performance (BSR best-effort → DELETE p_step → DELETE perf; guard C/F/X); RAP handler deleteperformance; feature control (C/F/X enabled); CDS @UI.lineItem + @UI.fieldGroup Delete button (pos 40). Linear: EST-197 closed."
+
+  # ── EST-196: SweepPerformance dashboard action ──────────────────────────────
+  est-196-sweep-performance-dashboard-action:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "cbe4717"
+    commit_repository: "cz.en.orch"
+    notes: "SweepPerformance instance action on dashboard. BDEF action (features: instance) with external alias sweepPerformance; side effects (all fields); RAP handler delegates to engine sweep_all(iv_score_id); feature control (P/R enabled). CDS @UI.lineItem + @UI.fieldGroup Sweep button. Button renamed Sweep→Refresh and Actions facet added to object page (commit 2ba927a). Linear: EST-196."
+
+  # ── EST-198: Remove sweep/cancel checkboxes from ZEN_ORCH_SETUP ─────────────
+  est-198-remove-setup-checkboxes:
+    status: "done"
+    completion_date: "2026-04-17"
+    commit_hash: "2ba927a"
+    commit_repository: "cz.en.orch"
+    notes: "Removed p_cancel/p_sweep/p_swpol params and conditional blocks from ZEN_ORCH_SETUP. Program now unconditionally: (1) runs setup sections 1-3, (2) cancels all active ALLOC_STEP performances (prevents ZFI_PROCESS duplicate hash collision), (3) creates new performance and calls sweep_all(), (4) reads back DB status to surface FAILED in spool. Commits: f7c0d03, f2ccea8, 5491361, d27497e, d9a83fb, 2ba927a (cz.en.orch). Linear: EST-198."
+
+  - story_id: "EST-206"
+    title: "ZEN_ORCH_ALLOC_LOOP_SETUP — sequential allocation run periods 1–6"
+    target_repository: "cz.en.orch"
+    status: "done"
+    completion_date: "2026-04-20"
+    commit_hash: "7853ecd"
+    commit_repository: "cz.en.orch"
+    notes: "Created ZEN_ORCH_ALLOC_LOOP_SETUP program using ZCL_EN_ORCH_SCORE_BUILDER fluent API. Defines score ALLOC_CZ01_2024 with 6 sequential STEPs (periods 001-006, FY2024, company 1000). Cancel-before-create + sweep_all pattern. Idempotent."
+
+  - story_id: "EST-211"
+    title: "Update ZCL_FI_ALLOC_STEP_EXTRACT with BUKRS parameter (EST-210 follow-up)"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "done"
+    completion_date: "2026-04-30"
+    commit_hash: "0e9868c"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    notes: "Updated ZCL_FI_ALLOC_STEP_EXTRACT to parse COMPANY_CODE from process context and pass it to ZCL_FI_OV_KEBOOLA_EXTRACTOR. Log message updated to include BUKRS."
+
+  - story_id: "EST-212"
+    title: "Dashboard: Enable CreateAndExecute for cancelled process instances (reverse EST-208)"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "done"
+    completion_date: "2026-04-30"
+    commit_hash: "984e9db"
+    commit_repository: "ovysledovka"
+    depends_on: ["EST-192", "EST-208"]
+    notes: "Re-enables CreateAndExecute button for CANCELLED status. Reverses the two EST-208 changes: (1) restore gc_status-cancelled to CreateAndExecute COND in get_instance_features, (2) remove server-side CANCELLED rejection guard in createandexecute handler. Both Restart (EST-192) and CreateAndExecute must coexist for CANCELLED. Story: spec-est-212-createandexecute-for-cancelled.md"
+
+  # ── Keboola extractor: per-semantic-tag export row/document count logging ──
+  - story_id: "keboola-semtag-row-count-logging"
+    title: "Log per-semantic-tag export row/document counts in ZCL_FI_OV_KEBOOLA_EXTRACTOR"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "ready-for-dev"
+    constitution_principles:
+      - "Principle I - DDIC-First"
+      - "Principle II - SAP Standards"
+      - "Principle V - Error Handling"
+    notes: "Diagnostic follow-up: one exported gz CSV was found empty. Theory: the semantic tag it belongs to has no relevant data for the extracted period. Add explicit per-semantic-tag row/document count logging (via ZIF_FI_PROCESS_LOGGER, message class ZFI_OV_KBC) in EXECUTE, including a distinct warning-severity entry when a tag exports 0 rows or has 0 matching packets, to make this scenario visible in the application log instead of silent. Story: spec-keboola-extractor-semtag-row-count-log.md"
+
+  # ── Standalone ZFI_OV_KEBOOLA_EXTRACT report: no SLG1 output (null logger) ──
+  - story_id: "keboola-extract-report-slg1-logging"
+    title: "Wire real SLG1 logging into standalone ZFI_OV_KEBOOLA_EXTRACT report"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "done"
+    completion_date: "2026-08-07"
+    commit_hash: "88ce60d"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    depends_on: ["keboola-semtag-row-count-logging"]
+    constitution_principles:
+      - "Principle I - DDIC-First"
+      - "Principle II - SAP Standards"
+      - "Principle IV - Factory Pattern"
+      - "Principle V - Error Handling"
+    notes: "User ran ZFI_OV_KEBOOLA_EXTRACT and found no SLG1 messages at all, even after the semtag row-count logging was added to ZCL_FI_OV_KEBOOLA_EXTRACTOR. Root cause: the report instantiates the extractor with ZCL_FI_PROCESS_NULL_LOGGER (a no-op logger), discarding every message. Fix: replace with ZCL_FI_PROCESS_LOGGER=>create_new using BAL object ZFI_ALLOC, new subobject KEBOOLA_EXTRACT, in its own TRY/CATCH zcx_fi_process_error separate from the extraction TRY. Do NOT call save() explicitly (framework-only method; message()/log_exception_from_framework() already auto-flush to SLG1 per call with default iv_flush_interval=1, per EST-120) — corrected during spec review. Keeps the productive ALLOC_EXPORT process path (object ZFI_ALLOC / subobject PROCESS, via ZCL_FI_ALLOC_STEP_EXTRACT) untouched and distinct. Story: spec-keboola-extract-report-slg1-logging.md. OPEN FOLLOW-UP: BAL subobject KEBOOLA_EXTRACT under object ZFI_ALLOC must still be registered in SLG0 in the target system (customizing, not transportable via abapgit) before pulling this commit and testing in SAP."
+
+  # ── #4708: English labels for semantic tag measures in the Výsledovka CDS views ──
+  - story_id: "4708-semtag-english-labels"
+    title: "Change hardcoded semantic tag labels in ZFP2 Výsledovka CDS views to English PnL names"
+    target_repository: "cz.imcg.fast.ovysledovka"
+    status: "done"
+    completion_date: "2026-12-03"
+    commit_hash: "f22f4a2"
+    commit_repository: "cz.imcg.fast.ovysledovka"
+    constitution_principles:
+      - "Principle II - SAP Standards"
+    notes: "Hardcoded @EndUserText.label of the AmountZx_* measures in ZFI_I_EA_OV_SA_CUBE (93), ZFI_I_EA_OV_BA_CUBE (93) and ZFI_C_EA_OVYSLEDOVKA_Q2 (40, incl. 3 percentage measures) now use the English PnL names from the Excel; original Czech labels kept as '// original:' comments. Written and activated with ARC-1 on F4D in transport F4DK917408; active SAP source verified identical to GitHub. OPEN: transport F4DK917408 not released; FINSC_SEM_TAG_N texts not changed (out of scope). Spec: spec-4708-semtag-english-labels.md"
+
+  # ── bgRFC hardening: unbound lo_instance in ZFI_BGRFC_EXEC_SUBSTEP (found in run 1000/2025/012/1) ──
+  - story_id: "bgrfc-exec-substep-unbound-instance-guard"
+    title: "Guard unbound lo_instance in ZFI_BGRFC_EXEC_SUBSTEP error handling"
+    target_repository: "planner"
+    status: "ready-for-dev"
+    constitution_principles:
+      - "Principle II - SAP Standards"
+      - "Principle V - Error Handling"
+    notes: "A temporary DB error in load_process left lo_instance unbound; the CATCH block and the parent-step aggregation then dereferenced it (dump OBJECTS_OBJREF_NOT_ASSIGNED), hiding the real CX_SY_OPEN_SQL_DB error. Fix: IF lo_instance IS BOUND guards, direct ZFI_PROC_STEP update with the original error text when not bound. Story: story-bgrfc-exec-substep-unbound-instance-guard.md"

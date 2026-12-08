@@ -290,6 +290,454 @@ Steps 10 and 20 have the same `REF_ID = G1`. The engine dispatches them in paral
 
 ---
 
+### Detailed Example: How a STEP Works
+
+A `STEP` is the only element type that actually dispatches work to an adapter. Every other element type (`GATE`, `LOOP`, `END_LOOP`, `PREREQ_GATE`) is a control element only.
+
+**What the engine does for a STEP, sweep by sweep**:
+
+**Score**:
+
+| SCORE_SEQ | ELEM_TYPE | ADAPTER_TYPE | PARAMS_JSON |
+|-----------|-----------|--------------|-------------|
+| 10 | `STEP` | `MY_ADAPTER` | `{"task":"extract","source":"ERP"}` |
+| 20 | `STEP` | `MY_ADAPTER` | `{"task":"transform"}` |
+| 30 | `STEP` | `MY_ADAPTER` | `{"task":"load","target":"BW"}` |
+
+```
+Performance created (create_performance called with params_json = '{"run_date":"20260418"}'):
+  All three steps created in ZEN_ORCH_P_STEP with STATUS = P
+  Performance STATUS = P
+
+Sweep 1:
+  Step 10 (seq=10) is PENDING and has no predecessors → eligible
+  Engine calls MY_ADAPTER->start( iv_params_json = '{"task":"extract","source":"ERP","run_date":"20260418"}' )
+  Adapter returns handle: 'JOB_001'
+  Step 10: STATUS = R, WORK_UNIT_HANDLE = 'JOB_001'
+  Performance STATUS = R
+  Steps 20 and 30: still PENDING — predecessor (step 10) not yet C → skipped
+
+Sweep 2:
+  Step 10 is RUNNING → engine calls MY_ADAPTER->get_status( iv_handle = 'JOB_001' ) → returns 'R'
+  No change. Steps 20 and 30 still blocked.
+
+Sweep 3:
+  Step 10: get_status returns 'C' → Step 10: STATUS = C
+  Step 20 (seq=20): predecessor seq=10 is now C → eligible
+  Engine calls MY_ADAPTER->start() for step 20 → returns handle 'JOB_002'
+  Step 20: STATUS = R
+
+Sweep 4:
+  Step 20: get_status returns 'C' → Step 20: STATUS = C
+  Step 30: predecessor seq=20 is C → eligible → dispatched → STATUS = R
+
+Sweep 5:
+  Step 30: get_status returns 'C' → Step 30: STATUS = C
+  All steps complete → Performance: STATUS = C
+```
+
+**Merged parameters** each step receives (see §15 for full merge rules):
+
+- Step 10 receives: `{"task":"extract","source":"ERP","run_date":"20260418"}`
+  - `task` and `source` come from step-level `PARAMS_JSON`
+  - `run_date` comes from the performance-level `PARAMS_JSON`
+- Step 20 receives: `{"task":"transform","run_date":"20260418"}`
+- Step 30 receives: `{"task":"load","target":"BW","run_date":"20260418"}`
+
+**Key rules for STEP configuration**:
+- A STEP with no `REF_ID` runs strictly after the previous step (by sequence number) completes.
+- A STEP with a `REF_ID` is treated as a parallel branch member — the engine dispatches all steps with the same `REF_ID` simultaneously.
+- `ADAPTER_TYPE` is mandatory for a STEP — the engine raises an error if it is empty.
+- The adapter handle returned by `start()` is stored in `WORK_UNIT_HANDLE` and used for all subsequent `get_status()` and `cancel()` calls.
+
+---
+
+### Detailed Example: How a GATE Works
+
+A GATE is a pure synchronisation point — it has no adapter and performs no work itself. Its only purpose is to hold the performance at a certain point until all steps belonging to the same `REF_ID` group have status `C` (Completed).
+
+**Score definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | ADAPTER_TYPE | PARAMS_JSON | Notes |
+|-----------|-----------|--------|--------------|-------------|-------|
+| 10 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_vendors"}` | Branch A |
+| 20 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_customers"}` | Branch B |
+| 30 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_materials"}` | Branch C |
+| 40 | `GATE` | `PARALLEL_1` | | | Wait for A, B, C |
+| 50 | `STEP` | | `MY_ADAPTER` | `{"task":"validate_all"}` | Runs after gate |
+
+**What the engine does, sweep by sweep**:
+
+```
+Sweep 1:
+  Steps 10, 20, 30 are all PENDING and share REF_ID = PARALLEL_1.
+  Engine dispatches all three to MY_ADAPTER in the same sweep.
+  → Steps 10, 20, 30: P → R
+  → Performance: R
+  Gate (seq 40): not all PARALLEL_1 members are C yet → skipped.
+  Step 50: blocked by gate → skipped.
+
+Sweep 2:
+  Engine polls all three running steps.
+  Adapter reports: step 10 → C, step 20 → R (still running), step 30 → C.
+  Gate (seq 40): PARALLEL_1 members: 10=C, 20=R, 30=C → NOT all C → still waiting.
+  Step 50: gate not cleared → skipped.
+
+Sweep 3:
+  Engine polls step 20. Adapter reports → C.
+  Gate (seq 40): PARALLEL_1 members: 10=C, 20=C, 30=C → ALL complete → gate STATUS = C.
+  Step 50 now eligible → dispatched to MY_ADAPTER.
+  → Step 50: R
+
+Sweep 4:
+  Step 50: get_status → C.
+  All steps done → Performance: C
+```
+
+**Key rules for GATE configuration**:
+- The GATE row must have the **same `REF_ID`** as the steps it synchronises.
+- The GATE must have a **higher `SCORE_SEQ`** than all steps it waits for.
+- Leave `ADAPTER_TYPE` empty on the GATE row — it dispatches nothing.
+- A GATE with no preceding steps sharing its `REF_ID` clears immediately (acts as a no-op).
+- You can have multiple independent gates in one score, each with a different `REF_ID`.
+
+---
+
+### Detailed Example: How a BREAKPOINT GATE Works
+
+A Breakpoint Gate is a GATE with `IS_BREAKPOINT = X`. When the engine reaches it (all preceding group steps are complete), the performance does **not** continue automatically. Instead it enters status `B` (Paused) and waits for an operator to call `resume_performance()`.
+
+Use this for manual approval checkpoints — for example, pausing after data extraction so a controller can review totals before posting.
+
+**Score definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | IS_BREAKPOINT | ADAPTER_TYPE | Notes |
+|-----------|-----------|--------|---------------|--------------|-------|
+| 10 | `STEP` | | | `MY_ADAPTER` | Extract data |
+| 20 | `STEP` | | | `MY_ADAPTER` | Validate data |
+| 30 | `GATE` | | `X` | | Approval checkpoint |
+| 40 | `STEP` | | | `MY_ADAPTER` | Post to ledger |
+| 50 | `STEP` | | | `MY_ADAPTER` | Send confirmation |
+
+```
+Sweep 1:  Step 10 dispatched → R
+Sweep 2:  Step 10 → C.  Step 20 dispatched → R
+Sweep 3:  Step 20 → C.  Engine evaluates gate at seq 30.
+          IS_BREAKPOINT = X → engine does NOT clear the gate.
+          Performance STATUS = B (Paused).
+          Steps 40 and 50 are NOT dispatched.
+          Engine writes a BAL log entry: "Performance <UUID> paused at breakpoint gate seq=30"
+
+--- Operator action required ---
+  Operator opens ZEN_ORCH_PERF, finds the performance with STATUS = B.
+  Reviews data (e.g., checks totals in custom report).
+  Calls resume_performance() from ABAP or monitoring UI:
+
+    DATA(lo) = ZCL_EN_ORCH_ENGINE=>get_instance( ).
+    lo->resume_performance( iv_perf_uuid = lv_uuid ).
+
+  Gate seq 30: STATUS = C.  Performance STATUS = R.
+
+Sweep 4:  Step 40 dispatched → R
+Sweep 5:  Step 40 → C.  Step 50 dispatched → R
+Sweep 6:  Step 50 → C.  All steps done → Performance: C
+```
+
+**Combining a Breakpoint Gate with parallel branches**:
+
+A breakpoint gate can also synchronise parallel branches and pause. Set both `REF_ID` (to group steps) and `IS_BREAKPOINT = X`:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | IS_BREAKPOINT | Notes |
+|-----------|-----------|--------|---------------|-------|
+| 10 | `STEP` | `PRE` | | Branch A |
+| 20 | `STEP` | `PRE` | | Branch B |
+| 30 | `GATE` | `PRE` | `X` | Wait for A+B, then pause |
+| 40 | `STEP` | | | Post-approval step |
+
+The gate waits for both step 10 and step 20 to complete, then pauses for operator approval before continuing to step 40.
+
+**Key rules for Breakpoint Gate configuration**:
+- Set `IS_BREAKPOINT = X` on any `GATE` element to make it a breakpoint.
+- The performance enters status `B` — it does not time out or auto-resume.
+- `resume_performance()` can only be called on a performance with status `B`.
+- Calling `cancel_performance()` on a paused performance cancels it entirely.
+- A breakpoint gate does not require a `REF_ID` — without one it simply pauses after the previous sequential step completes.
+
+---
+
+### Detailed Example: How a LOOP Works
+
+A LOOP repeats a block of steps a fixed number of times. The block is delimited by a `LOOP` marker (start) and an `END_LOOP` marker (end). The engine creates one set of step instances per iteration, identified by `LOOP_ITERATION`.
+
+**Scenario**: Process 3 company codes sequentially, running the same two steps for each.
+
+**Score definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | ADAPTER_TYPE | PARAMS_JSON | Notes |
+|-----------|-----------|--------|--------------|-------------|-------|
+| 10 | `STEP` | | `MY_ADAPTER` | `{"task":"init"}` | Runs once before loop |
+| 20 | `LOOP` | `CC_LOOP` | | `{"iterations":3}` | Loop start, 3 iterations |
+| 30 | `STEP` | | `MY_ADAPTER` | `{"task":"post"}` | Repeated per iteration |
+| 40 | `STEP` | | `MY_ADAPTER` | `{"task":"check"}` | Repeated per iteration |
+| 50 | `END_LOOP` | `CC_LOOP` | | | Loop end marker |
+| 60 | `STEP` | | `MY_ADAPTER` | `{"task":"finalize"}` | Runs once after loop |
+
+**How `ZEN_ORCH_P_STEP` looks at runtime** (after performance creation):
+
+| SCORE_SEQ | LOOP_ITERATION | ELEM_TYPE | STATUS | Notes |
+|-----------|---------------|-----------|--------|-------|
+| 10 | 0 | STEP | P | Pre-loop step |
+| 20 | 0 | LOOP | P | Loop marker (iteration 0 = loop control row) |
+| 30 | 1 | STEP | P | Iteration 1, post |
+| 40 | 1 | STEP | P | Iteration 1, check |
+| 30 | 2 | STEP | P | Iteration 2, post |
+| 40 | 2 | STEP | P | Iteration 2, check |
+| 30 | 3 | STEP | P | Iteration 3, post |
+| 40 | 3 | STEP | P | Iteration 3, check |
+| 50 | 0 | END_LOOP | P | End-loop marker |
+| 60 | 0 | STEP | P | Post-loop step |
+
+**Execution order** (sequential — default):
+
+```
+Sweep 1:  Step 10 → dispatched (LOOP_ITERATION = 0)
+Sweep 2:  Step 10 → C.  Iteration 1 begins: steps 30/1 and 40/1 → dispatched
+Sweep 3:  Steps 30/1 → C, 40/1 → C.  Iteration 2: steps 30/2 and 40/2 → dispatched
+Sweep 4:  Steps 30/2 → C, 40/2 → C.  Iteration 3: steps 30/3 and 40/3 → dispatched
+Sweep 5:  Steps 30/3 → C, 40/3 → C.  END_LOOP marker → C.  Step 60 → dispatched
+Sweep 6:  Step 60 → C.  Performance → C
+```
+
+**Passing the current iteration to the adapter**:
+
+The engine injects `loop_iteration` into the merged parameters JSON automatically. Your adapter receives it as part of `iv_params_json`:
+
+```json
+{
+  "task": "post",
+  "loop_iteration": 2
+}
+```
+
+You can use this value to determine which company code to process (e.g., look up row 2 of a pre-configured list).
+
+**Parallel loop iterations** (`MAX_PARALLEL`):
+
+If you set `MAX_PARALLEL = 3` on the `LOOP` step, all three iterations are dispatched simultaneously instead of sequentially:
+
+```
+Sweep 1:  Step 10 → dispatched
+Sweep 2:  Step 10 → C.  All 3 iterations of step 30 dispatched (LOOP_ITERATION 1, 2, 3)
+Sweep 3:  All step 30 instances → C.  All 3 iterations of step 40 dispatched
+Sweep 4:  All step 40 instances → C.  END_LOOP → C.  Step 60 → dispatched
+Sweep 5:  Step 60 → C.  Performance → C
+```
+
+Use parallel iterations when the loop body steps are independent (e.g., each company code does not affect others). Use sequential (default) when ordering matters.
+
+**Key rules for LOOP configuration**:
+- `LOOP` and `END_LOOP` must share the **same `REF_ID`** (the loop label).
+- The number of iterations is taken from the `LOOP` step's `PARAMS_JSON`: `{"iterations": N}`.
+- Steps inside the loop block must have `SCORE_SEQ` values strictly between the `LOOP` and `END_LOOP` sequence numbers.
+- Nested loops are not supported — each loop must be fully contained and non-overlapping.
+- `LOOP_ITERATION` starts at 1. Iteration 0 is reserved for loop control rows (`LOOP`, `END_LOOP`).
+
+---
+
+### Detailed Example: How a PREREQ_GATE Works
+
+A `PREREQ_GATE` is a cross-performance dependency gate. Unlike a regular GATE (which waits for steps *within the same performance*), a PREREQ_GATE waits until **another, separate performance** has reached status `C` (Completed) before allowing the current performance to proceed.
+
+Use this when one process must complete before another can start, but the two processes are managed as independent performances (e.g., a data load must finish before a reporting run begins).
+
+**Scenario**: Score `REPORT_RUN` must not start its reporting step until the performance of score `DATA_LOAD` is fully complete.
+
+**Score `REPORT_RUN` definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | ADAPTER_TYPE | PARAMS_JSON | Notes |
+|-----------|-----------|--------|--------------|-------------|-------|
+| 10 | `STEP` | | `MY_ADAPTER` | `{"task":"prepare_report"}` | Preparation |
+| 20 | `PREREQ_GATE` | | | `{"prereq_score_id":"DATA_LOAD"}` | Wait for DATA_LOAD |
+| 30 | `STEP` | | `MY_ADAPTER` | `{"task":"generate_report"}` | Blocked until prereq met |
+
+```
+Performance A: score = DATA_LOAD    → started earlier, currently RUNNING
+Performance B: score = REPORT_RUN   → started now
+
+Sweep 1 (Performance B):
+  Step 10 dispatched → R
+
+Sweep 2 (Performance B):
+  Step 10 → C.
+  PREREQ_GATE (seq 20): engine checks — is there a completed performance for score DATA_LOAD?
+  Performance A is still RUNNING (status R) → prerequisite NOT met.
+  PREREQ_GATE remains P. Step 30 is blocked.
+
+[... several sweeps pass while Performance A finishes ...]
+
+Sweep 7 (Performance A):
+  All steps of DATA_LOAD → C → Performance A: STATUS = C
+
+Sweep 8 (Performance B):
+  PREREQ_GATE (seq 20): engine checks — is there a completed performance for score DATA_LOAD?
+  Performance A: STATUS = C → prerequisite MET.
+  PREREQ_GATE → C. Step 30 dispatched → R.
+
+Sweep 9 (Performance B):
+  Step 30 → C. Performance B: C
+```
+
+**Identifying the specific prerequisite performance**:
+
+By default, the engine checks whether *any* completed performance for the given `prereq_score_id` exists. To require a *specific* performance UUID, pass it explicitly:
+
+```json
+{"prereq_perf_uuid": "550e8400-e29b-41d4-a716-446655440000"}
+```
+
+This is useful when multiple runs of the same score exist and you need to synchronise with an exact one (e.g., the load started in the same business transaction).
+
+**Key rules for PREREQ_GATE configuration**:
+- `ELEM_TYPE = PREREQ_GATE`, leave `ADAPTER_TYPE` empty.
+- Specify the required score in `PARAMS_JSON` as `{"prereq_score_id": "SCORE_NAME"}`.
+- Optionally add `"prereq_perf_uuid"` to pin to a specific performance.
+- The PREREQ_GATE is re-evaluated on every sweep until the condition is met — there is no timeout by default.
+- A PREREQ_GATE never dispatches to an adapter; it only evaluates the database state.
+- If the prerequisite performance enters status `F` (Failed) or `X` (Cancelled), the PREREQ_GATE remains blocked indefinitely — handle this by restarting or cancelling the dependent performance manually.
+
+---
+
+### Detailed Example: How a GATE Works
+
+A GATE is a pure synchronisation point — it has no adapter and performs no work itself. Its only purpose is to hold the performance at a certain point until all steps belonging to the same `REF_ID` group have status `C` (Completed).
+
+**Score definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | ADAPTER_TYPE | PARAMS_JSON | Notes |
+|-----------|-----------|--------|--------------|-------------|-------|
+| 10 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_vendors"}` | Branch A |
+| 20 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_customers"}` | Branch B |
+| 30 | `STEP` | `PARALLEL_1` | `MY_ADAPTER` | `{"task":"load_materials"}` | Branch C |
+| 40 | `GATE` | `PARALLEL_1` | | | Wait for A, B, C |
+| 50 | `STEP` | | `MY_ADAPTER` | `{"task":"validate_all"}` | Runs after gate |
+
+**What the engine does, sweep by sweep**:
+
+```
+Sweep 1:
+  Steps 10, 20, 30 are all PENDING and share REF_ID = PARALLEL_1.
+  Engine dispatches all three to MY_ADAPTER in the same sweep.
+  → Steps 10, 20, 30: P → R
+  → Performance: R
+  Gate (seq 40): still waiting — not all PARALLEL_1 members are C yet. Skipped.
+  Step 50: not yet eligible (gate not cleared). Skipped.
+
+Sweep 2:
+  Engine polls all three running steps.
+  Adapter reports: step 10 → C, step 20 → R (still running), step 30 → C.
+  Gate (seq 40): PARALLEL_1 members are 10=C, 20=R, 30=C. NOT all C → still waiting.
+  Step 50: still blocked by gate. Skipped.
+
+Sweep 3:
+  Engine polls step 20. Adapter reports → C.
+  Gate (seq 40): PARALLEL_1 members are 10=C, 20=C, 30=C. ALL complete → gate clears to C.
+  Step 50 is now eligible → dispatched to MY_ADAPTER.
+  → Step 50: P → R
+
+Sweep 4:
+  Engine polls step 50. Adapter reports → C.
+  → Step 50: C
+  All steps done → Performance: C
+```
+
+**Key rules for GATE configuration**:
+- The GATE row must have the **same `REF_ID`** as the steps it synchronises.
+- The GATE must have a **higher `SCORE_SEQ`** than all steps it waits for.
+- The GATE itself does **not** need an `ADAPTER_TYPE` — leave it empty.
+- A GATE with no preceding steps sharing its `REF_ID` clears immediately (treat as no-op).
+- You can have multiple independent gates in one score, each with a different `REF_ID`.
+
+---
+
+### Detailed Example: How a LOOP Works
+
+A LOOP repeats a block of steps a fixed number of times. The block is delimited by a `LOOP` marker (start) and an `END_LOOP` marker (end). The engine creates one set of step instances per iteration, identified by `LOOP_ITERATION`.
+
+**Scenario**: Process 3 company codes sequentially, running the same two steps for each.
+
+**Score definition**:
+
+| SCORE_SEQ | ELEM_TYPE | REF_ID | ADAPTER_TYPE | PARAMS_JSON | Notes |
+|-----------|-----------|--------|--------------|-------------|-------|
+| 10 | `STEP` | | `MY_ADAPTER` | `{"task":"init"}` | Runs once before loop |
+| 20 | `LOOP` | `CC_LOOP` | | `{"iterations":3}` | Loop start, 3 iterations |
+| 30 | `STEP` | | `MY_ADAPTER` | `{"task":"post"}` | Repeated per iteration |
+| 40 | `STEP` | | `MY_ADAPTER` | `{"task":"check"}` | Repeated per iteration |
+| 50 | `END_LOOP` | `CC_LOOP` | | | Loop end marker |
+| 60 | `STEP` | | `MY_ADAPTER` | `{"task":"finalize"}` | Runs once after loop |
+
+**How `ZEN_ORCH_P_STEP` looks at runtime** (after performance creation):
+
+| SCORE_SEQ | LOOP_ITERATION | ELEM_TYPE | STATUS | Notes |
+|-----------|---------------|-----------|--------|-------|
+| 10 | 0 | STEP | P | Pre-loop step |
+| 20 | 0 | LOOP | P | Loop marker (iteration 0 = loop control row) |
+| 30 | 1 | STEP | P | Iteration 1, post |
+| 40 | 1 | STEP | P | Iteration 1, check |
+| 30 | 2 | STEP | P | Iteration 2, post |
+| 40 | 2 | STEP | P | Iteration 2, check |
+| 30 | 3 | STEP | P | Iteration 3, post |
+| 40 | 3 | STEP | P | Iteration 3, check |
+| 50 | 0 | END_LOOP | P | End-loop marker |
+| 60 | 0 | STEP | P | Post-loop step |
+
+**Execution order** (engine processes iterations sequentially by default):
+
+```
+Sweep 1:  Step 10 → dispatched (LOOP_ITERATION = 0)
+Sweep 2:  Step 10 → C.  Loop iteration 1 begins: steps 30 and 40 (iteration 1) → dispatched
+Sweep 3:  Steps 30/1 → C, 40/1 → C.  Iteration 2: steps 30 and 40 (iteration 2) → dispatched
+Sweep 4:  Steps 30/2 → C, 40/2 → C.  Iteration 3: steps 30 and 40 (iteration 3) → dispatched
+Sweep 5:  Steps 30/3 → C, 40/3 → C.  END_LOOP marker clears → C.  Step 60 → dispatched
+Sweep 6:  Step 60 → C.  Performance → C
+```
+
+**Passing the current iteration to the adapter**:
+
+The engine injects `LOOP_ITERATION` into the merged parameters JSON automatically. Your adapter receives it as part of `iv_params_json`:
+
+```json
+{
+  "task": "post",
+  "loop_iteration": 2
+}
+```
+
+You can use this value to determine which company code to process (e.g., look up row 2 of a pre-configured list).
+
+**Parallel loop iterations** (`MAX_PARALLEL`):
+
+If you set `MAX_PARALLEL = 3` on the `LOOP` step, all three iterations are dispatched simultaneously instead of sequentially:
+
+```
+Sweep 1:  Step 10 → dispatched
+Sweep 2:  Step 10 → C.  All 3 iterations of step 30 dispatched at once (LOOP_ITERATION 1, 2, 3)
+Sweep 3:  All step 30 instances → C.  All 3 iterations of step 40 dispatched
+Sweep 4:  All step 40 instances → C.  END_LOOP → C.  Step 60 → dispatched
+Sweep 5:  Step 60 → C.  Performance → C
+```
+
+Use parallel iterations when the loop body steps are independent (e.g., each company code does not depend on others). Use sequential (default) when ordering matters.
+
+**Key rules for LOOP configuration**:
+- `LOOP` and `END_LOOP` must share the **same `REF_ID`** (the loop label).
+- The `iterations` value is taken from the `LOOP` step's `PARAMS_JSON` field (`{"iterations": N}`).
+- Steps inside the loop block must have `SCORE_SEQ` values strictly between the `LOOP` and `END_LOOP` sequence numbers.
+- Nested loops are not supported — each loop must be fully contained and non-overlapping.
+- `LOOP_ITERATION` starts at 1, not 0. Iteration 0 is reserved for loop control rows.
+
+---
+
 ## 6. Running a Process
 
 Processes are started programmatically using the engine singleton.
