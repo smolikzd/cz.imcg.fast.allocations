@@ -1,0 +1,43 @@
+# Build order. Story 1 releases the framework transport, story 2 fixes PHASE2, story 3 hardens the tests.
+
+[[entry]]
+id = 1
+type = "story"
+title = "Release-ready framework restart (transport F4DK913979)"
+description = "The restart check no longer fails substeps that have no bgRFC unit id, and the unit tests pass. The user releases F4DK913979 and imports it into F4P while no allocation runs."
+verify = "Unit tests for the restart cases and for ZCL_EN_ORCH_HEALTH_CHK_QUERY pass in F4D. After the import, a restart of a QUEUED step with old substeps does not fail."
+covers = []
+after = []
+hitl = true
+risk = "high"
+target_repository = "planner"
+constitution_principles = ["Principle V - Error Handling", "Principle II - SAP Standards"]
+refine = true
+
+[[entry]]
+id = 2
+type = "bug"
+title = "Restart of step 4 (PHASE2) deletes the items of completed substeps"
+description = "A restart of step 4 keeps the results of completed substeps, and PHASE3 fails with a message when no base items exist. Allocation 1000/2025/012/1 runs again in F4P."
+verify = "A restart after one failed substep gives the same ZFI_ALLOC_BCITM rows as a run without failure. PHASE3 raises an error for an empty table."
+covers = []
+after = [1]
+hitl = true
+risk = "high"
+target_repository = "ovysledovka"
+constitution_principles = ["Principle V - Error Handling", "Principle II - SAP Standards", "Principle I - DDIC-First"]
+refine = true
+
+[[entry]]
+id = 3
+type = "story"
+title = "Restart and recovery hardening tests"
+description = "ABAP Unit tests cover the restart and error recovery edge cases around PHASE2 and PHASE3. Defects found by the tests are fixed or recorded as bugs."
+verify = "One passing test exists for each case in the story verification table, or the story records why a case ran on the system instead."
+covers = []
+after = [2]
+hitl = false
+risk = "medium"
+target_repository = "ovysledovka"
+constitution_principles = ["Principle V - Error Handling", "Principle II - SAP Standards", "Principle I - DDIC-First"]
+refine = true

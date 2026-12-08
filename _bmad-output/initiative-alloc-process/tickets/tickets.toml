@@ -168,3 +168,10 @@ title = "EST-150/151/152: Dashboard Filter UX and Action Confirmations"
 description = "EST-150/151/152: Dashboard Filter UX and Action Confirmations (migrated from BMad v6)."
 covers = []
 
+
+[[epic]]
+id = 25
+slug = "epic-safe-step-restart-and-recovery"
+title = "Safe restart and recovery of allocation steps"
+description = "After a failed substep, the user restarts the step and no completed work is lost. The framework release that carries the restart logic imports into F4P safely."
+covers = []

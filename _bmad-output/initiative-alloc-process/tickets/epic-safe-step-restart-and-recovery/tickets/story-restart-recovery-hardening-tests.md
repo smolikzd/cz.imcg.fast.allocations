@@ -1,13 +1,13 @@
 ---
+id: 3
 type: story
 title: "Test PHASE2 restart and error recovery edge cases"
-parent: none
+parent: epic-safe-step-restart-and-recovery
 covers: []
 invariants: []
 context:
-  - _bmad-output/backlog/bug-phase2-restart-deletes-completed-substep-items.md
-after:
-  - bug-phase2-restart-deletes-completed-substep-items
+  - _bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/tickets/bug-phase2-restart-deletes-completed-substep-items.md
+after: [2]
 refined: false
 hitl: false
 risk: medium
@@ -29,7 +29,7 @@ constitution_principles:
 
 ## Description
 
-The bug ticket `bug-phase2-restart-deletes-completed-substep-items` fixes the delete of completed substep results and tests the core restart cases.
+Story 2 (`bug-phase2-restart-deletes-completed-substep-items`) fixes the delete of completed substep results and tests the core restart cases.
 This story adds tests for the harder situations: restart from other process states, bgRFC problems, dumps, locks, rollback, and PHASE3 after a restart.
 Where a test finds a real defect, the story fixes it or records it as a new bug.
 
@@ -60,13 +60,12 @@ Each row is one test. Cases with a bgRFC, lock or commit effect may need a test 
 | 11 | Header removed meanwhile | `ZFI_ALLOC_BCHE` row of a key is missing when its substep reruns | Substep fails with a clear error. Rows of other keys stay |
 | 12 | PHASE3 after a restart | Step 4 finished after a restart, then step 5 runs | Step 5 creates the same items as after a run without restart |
 | 13 | PHASE3 restart | Step 5 fails and restarts | Step 5 replaces its own items once. Rows in `ZFI_ALLOC_BCITM` stay |
-| 14 | Empty items before PHASE3 | `ZFI_ALLOC_BCITM` has no rows for the run | Step 5 ends FAILED with `ZCX_FI_PROCESS_ERROR` (only if the guard is in scope) |
-| 15 | Superseded run | Old instance is SUPERSEDED, new instance starts for same parameters | Rows of the new instance are complete. No row comes from the old instance |
+| 14 | Superseded run | Old instance is SUPERSEDED, new instance starts for same parameters | Rows of the new instance are complete. No row comes from the old instance |
 
 ## References
 
-- parent — none (standalone story)
-- predecessor — `_bmad-output/backlog/bug-phase2-restart-deletes-completed-substep-items.md`
+- parent — _bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/epic-safe-step-restart-and-recovery.md
+- predecessor — `_bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/tickets/bug-phase2-restart-deletes-completed-substep-items.md`
 - framework — `ZCL_FI_PROCESS_INSTANCE=>execute_step`, `restart`, `request_restart`, repository `cz.imcg.fast.planner`
 - code — `ZCL_FI_ALLOC_STEP_PHASE2`, `ZCL_FI_ALLOC_STEP_PHASE3`, repository `cz.imcg.fast.ovysledovka`
 
@@ -74,6 +73,6 @@ Each row is one test. Cases with a bgRFC, lock or commit effect may need a test 
 
 - Decision: 2026-12-08, the user asked to split these cases from the bug. The user has not yet approved the criteria.
 - Assumption: `rollback` of PHASE2 was not read. Case 9 depends on what it does today.
-- Assumption: case 14 (PHASE3 guard) is in scope only if the user decides so. Not confirmed.
+- Decision: 2026-12-08, the PHASE3 guard is in story 2 (`BUG-08`), so it is not tested here.
 - Assumption: cases 1, 2, 6, 7 and 8 (commit, parallel substeps, bgRFC, dump, lock) may need a test on the test system. Not confirmed.
 - Open question: when the user restarts from step 2 or 3, what does the framework do with the substeps of step 4? Cases 3 and 4 only cover a restart from step 4 states (HARD-05).

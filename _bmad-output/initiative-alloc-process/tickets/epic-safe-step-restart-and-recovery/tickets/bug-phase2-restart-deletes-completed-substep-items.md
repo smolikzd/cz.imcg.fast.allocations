@@ -1,14 +1,15 @@
 ---
+id: 2
 type: bug
 title: "Restart of step 4 (PHASE2) deletes the items of completed substeps"
-parent: none
+parent: epic-safe-step-restart-and-recovery
 covers: []
 invariants: []
 context:
   - _bmad/_memory/constitution.md
-after: []
+after: [1]
 refined: false
-hitl: false
+hitl: true
 risk: high
 severity: P1
 target_repository: ovysledovka
@@ -67,12 +68,14 @@ This is a hypothesis. The step header status before the restart and the process 
 - **BUG-05 — Unit tests exist:** WHEN the ABAP Unit run starts, PHASE2 shall pass one unit test for each case in the verification table.
 - **BUG-06 — Tests prove the fix:** WHEN the fix is removed, the restart and rerun unit tests shall fail.
 - **BUG-07 — Tests run alone:** WHEN the unit tests run, they shall use test doubles instead of real allocation data.
-- **BUG-08 — No-change proof:** IF the reproduction passes on current code, THEN the implementer shall record proof in `Notes` (superseding `BUG-01` to `BUG-07`).
+- **BUG-08 — Empty input fails:** IF `ZFI_ALLOC_BCITM` has no rows for the run when step 5 starts, THEN PHASE3 shall raise `ZCX_FI_PROCESS_ERROR`.
+- **BUG-09 — Rerun in F4P:** WHEN the user reruns 1000/2025/012/1 after the import, `ZFI_ALLOC_ITEMS` shall have rows for the run.
+- **BUG-10 — No-change proof:** IF the reproduction passes on current code, THEN the implementer shall record proof in `Notes` (superseding `BUG-01` to `BUG-09`).
 
 ## Verification
 
 Each row is one ABAP Unit test method that runs with test doubles. The tests run through ARC-1 (`SAPDiagnose` action `unittest`). Each row is a required case.
-The hardening cases (restart from other states, bgRFC, dumps, locks, rollback, PHASE3) are in the story `story-phase2-restart-recovery-hardening`.
+The hardening cases (restart from other states, bgRFC, dumps, locks, rollback, PHASE3 after a restart) are in story 3 of this epic.
 
 | # | Case | Setup | Expected |
 |---|---|---|---|
@@ -94,10 +97,11 @@ The hardening cases (restart from other states, bgRFC, dumps, locks, rollback, P
 | 16 | Two step restarts in a row | Step 4 restarted, failed again, restarted again | Rows of completed substeps stay after both restarts |
 | 17 | Step restart with step still failing | Restart, substep fails again | Step ends FAILED. No row of a completed substep is lost |
 | 18 | Restart from FAILED | Step 4 header FAILED, restart from step 4 | Rows of completed substeps stay |
+| 19 | Empty input for PHASE3 | `ZFI_ALLOC_BCITM` has no rows for the run, step 5 starts | Step 5 ends FAILED with `ZCX_FI_PROCESS_ERROR` and a message |
 
 ## References
 
-- parent — none (standalone bug)
+- parent — _bmad-output/initiative-alloc-process/tickets/epic-safe-step-restart-and-recovery/epic-safe-step-restart-and-recovery.md
 - code — `ZCL_FI_ALLOC_STEP_PHASE2` (methods `execute`, `execute_substep`), repository `cz.imcg.fast.ovysledovka`
 - framework — `ZCL_FI_PROCESS_INSTANCE=>execute_step`, restart recovery block (EST-199), repository `cz.imcg.fast.planner`
 - data — table `ZFI_PROC_STEP`, instance `566F8669000B1FD1BABC46A89381E000`, step 0004 and 0005 (system F4P)
@@ -105,10 +109,11 @@ The hardening cases (restart from other states, bgRFC, dumps, locks, rollback, P
 ## Notes
 
 - Assumption: PHASE2 code can be tested with test doubles (test seams or an injected data access). If this needs a refactoring of PHASE2, the refactoring is part of this ticket. Not confirmed.
-- Decision: 2026-12-08, the user split the tests. Cases for other restart states, bgRFC, dumps, locks, rollback and PHASE3 are in `story-phase2-restart-recovery-hardening`.
-- Assumption: the PHASE3 guard is a separate story. PHASE3 would raise `ZCX_FI_PROCESS_ERROR` when `ZFI_ALLOC_BCITM` has no rows for the run, so the process fails instead of completing with 0 items. Not confirmed with the user.
+- Decision: 2026-12-08, the user split the tests. Hardening cases are in story 3 (`story-restart-recovery-hardening-tests`).
+- Assumption: the PHASE3 guard (`BUG-08`) belongs to this story. Not confirmed by the user.
 - Assumption: other steps (for example `ZCL_FI_ALLOC_STEP_CORR_BCHE`) may delete data in `execute` in the same way. They were not checked.
 - Assumption: how a fresh run clears old `ZFI_ALLOC_BCITM` rows (BUG-03) was not checked. PHASE1 or the framework may need to do it once the delete leaves PHASE2 `execute`.
 - Open question: which status had the step 4 header before the restart? This confirms the hypothesis.
+- Wait: this story needs story 1 (framework transport imported), so the two changes stay in separate transports.
 - Workaround until the fix: after a failed PHASE2 substep, start the process again from step 1. Do not restart only step 4.
 - Decision: 2026-12-08, the user asked for a fix ticket. The user has not yet approved the criteria.
