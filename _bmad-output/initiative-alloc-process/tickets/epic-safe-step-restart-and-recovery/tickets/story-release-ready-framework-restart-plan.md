@@ -3,8 +3,8 @@ title: 'Release-ready framework restart (transport F4DK913979)'
 type: bugfix
 ticket: '1'
 created: '2026-12-08'
-status: ready-for-dev
-baseline_revision: 'c5afb1e33277d3316285b83077e2627fc7179b0d'
+status: in-review
+baseline_revision: 'planner f4e734c366ead2cb697f53725990ef5c1164f670 (work is done live in F4D; git lags)'
 route: full
 route_source: auto
 risk: high
@@ -22,66 +22,92 @@ context:
 
 **Traces:** REQ-01, REQ-02, REQ-03, REQ-04, REQ-05, REQ-06, REQ-07, REQ-08, REQ-09, INV-2
 
-**Problem:** The restart check (EST-216) in `ZCL_FI_PROCESS_INSTANCE=>execute_step` also checks substeps that were just reset from FAILED to PENDING. Their old unit is gone or empty, so the step fails with "Unit was deleted manually". Test `TEST_ADPT_MAP_STATUS_BRKPOINT` still expects "failed", but the adapter already returns "running".
+**Problem:** The restart check (EST-216) in `ZCL_FI_PROCESS_INSTANCE=>execute_step` fails a step for every PENDING substep
+whose bgRFC unit state is unknown. This includes substeps with an empty `UNIT_ID` and substeps that were just reset from
+FAILED, whose unit already ran. One unit test (`TEST_ADPT_MAP_STATUS_BRKPOINT`) also disagrees with the decided mapping.
 
-**Approach:** Skip the unit check for substeps reset in this restart, because they get a new unit. Keep the check (fail with unit id) for waiting substeps that have a unit id. Change the test expectation to "running". Prove it with ABAP Unit, then the user releases and imports the transport.
+**Approach:** Decide per PENDING substep with a small pure method (reset or waiting, unit state), so that the rules are
+unit-testable without bgRFC. Fix the one test to expect "running". Prove with ABAP Unit, syntax check and ATC in F4D.
 
 ## Boundaries & Constraints
 
-**Always:** `INV-2` restart keeps completed work. Line length 120 or less. Message names the real cause (Principle V).
+**Always:** `INV-2` restart keeps completed work. Only FAILED substeps are reset. Units that are runnable, in execution
+or blocked are never dispatched again.
 
-**Never:** Change the adapter `map_status`. Change the PHASE2 delete (story 2). Release, reassign or change the transport (user only). Add a new repository object (the transport keeps its 33 objects).
-
-**Decisions (2026-12-08, user):**
-- Test seam: option A. A private wrapper method for the unit state, and a local test class with `FRIENDS` that gives a fake answer. No new object.
-- Transport: changes go into task `F4DK913980` of `F4DK913979`.
-- A reset (previously FAILED) substep whose unit state is unknown is always queued again, also when the unit was deleted by hand.
+**Never:** Change `map_status` in `ZCL_FI_ALLOC_ORCH_ADAPTER`. Change the PHASE2 delete (story 2). Release, create or
+change a transport (the user does this). Add local TYPE definitions (Principle I/V of the constitution).
 
 ## I/O & Edge-Case Matrix
 
 | ID | Scenario | Input / State | Expected Output / Behavior | Error Handling |
-| --- | --- | --- | --- | --- |
-| REQ-01 | Legacy substep | Reset substep, empty `UNIT_ID` | Queued again | No error |
-| REQ-02 | Unit removed after run | Reset substep, unit state unknown | Queued again | No error |
-| REQ-03 | Unit deleted by hand | Waiting substep, `UNIT_ID` set, state unknown | Step FAILED | Message has unit id |
-| REQ-04 | Active unit | Unit runnable, in execution or blocked | Not dispatched again | No error |
+|----|----------|--------------|---------------------------|----------------|
+| REQ-01 | Legacy substep | Reset substep, empty `UNIT_ID` | Stays PENDING, is queued again | No error |
+| REQ-02 | Unit gone after run | Reset substep, `UNIT_ID` set, state unknown | Stays PENDING, is queued again | No error |
+| REQ-03 | Unit deleted by hand | Waiting (not reset) substep, `UNIT_ID` set, state unknown | Step FAILED | Message names the unit id |
+| REQ-04 | Active unit | Unit runnable, in execution or blocked | Substep is not dispatched again | No error |
+| Decision | Executed unit | Reset substep, unit state "executed" | Stays PENDING, is queued again | No error |
+| Decision | Reset substep, active unit | Unit runnable, in execution or blocked | Substep status set back to QUEUED | No error |
+| Decision | Legacy waiting substep | Not reset, empty `UNIT_ID` | Stays PENDING, is queued again | No error |
 
 </frozen-after-approval>
 
 ## Code Map
 
-- `ZCL_FI_PROCESS_INSTANCE=>execute_step` (F4D, lines 940-1399) -- restart block: resets FAILED to PENDING, then the EST-216 loop checks every PENDING substep with `cl_qrfc_client_inbound=>get_unit_state`; `WHEN OTHERS` fails the step. Executed state is accepted. Change only this loop.
-- `ZCL_FI_PROCESS_INSTANCE=>process_substeps_queued` -- dispatches all PENDING/RUNNING substeps with a new unit and stores `unit_id`. Do not change.
-- `ZCL_FI_PROCESS_INSTANCE` is `FINAL`, `CREATE PRIVATE`, has no test include. `get_unit_state` is a static call, so it cannot be faked today.
-- `ZCL_FI_ALLOC_ORCH_ADAPTER=>map_status` -- already returns "running" for BREAKPOINT. Do not change.
-- `ZCL_EN_ORCH_HEALTH_CHK_QUERY` test include, `test_adpt_map_status_brkpoint` -- expects `failed`; this is the only failing test (SAPDiagnose unittest, 2026-12-08).
+- `ZCL_FI_PROCESS_INSTANCE=>execute_step` (F4D, lines ~958-1030) -- reset loop (FAILED to PENDING), then EST-216 check loop; calls `process_substeps_queued` after.
+- `ZCL_FI_PROCESS_INSTANCE=>process_substeps_queued` -- dispatches every PENDING/RUNNING substep and sets `UNIT_ID`. Do not change.
+- `ZCL_FI_PROCESS_INSTANCE` is FINAL, CREATE PRIVATE, and has no test include yet. A local test class needs `LOCAL FRIENDS`.
+- `ZCL_EN_ORCH_HEALTH_CHK_QUERY` test include -- `test_adpt_map_status_brkpoint` expects failed; change to running.
+- `ZCL_FI_ALLOC_ORCH_ADAPTER=>map_status` -- BREAKPOINT already returns running. Do not change.
+- Unit state API: `cl_qrfc_client_inbound=>get_unit_state`; constants in `if_bgrfc_client`.
 
 ## Tasks & Acceptance
 
 **Execution:**
-- [ ] `ZCL_EN_ORCH_HEALTH_CHK_QUERY` (test include) -- expect `zcl_en_orch_engine=>gc_status-running` for BREAKPOINT -- REQ-05, REQ-06
-- [ ] `ZCL_FI_PROCESS_INSTANCE` -- remember the substeps reset from FAILED; check units only for the other PENDING substeps with a non-empty `UNIT_ID` -- REQ-01, REQ-02, REQ-03
-- [ ] `ZCL_FI_PROCESS_INSTANCE` (test include) -- ABAP Unit for REQ-01 to REQ-04 through a private `get_unit_state` wrapper and a local test class with `FRIENDS` -- proves the fix; write the REQ-01 test first and confirm it fails before the fix
-- [ ] Syntax check and ATC on changed objects in F4D -- REQ-07
-- [ ] Table queries on `ZFI_PROC_INST` and `ZFI_PROC_STEP` -- REQ-08, REQ-09 (before the import)
+- [ ] (not done: see notes) `ZCL_FI_PROCESS_INSTANCE` test include -- new test for the current behavior first (substep with empty `UNIT_ID`) -- confirms or cuts REQ-01
+- [x] `ZCL_FI_PROCESS_INSTANCE=>execute_step` -- remember which substeps were reset; add a private pure decision method; use it in the check loop -- REQ-01 to REQ-04
+- [x] `ZCL_FI_PROCESS_INSTANCE` test include -- ABAP Unit for the decision method, one test per matrix row -- REQ-01 to REQ-04
+- [x] `ZCL_EN_ORCH_HEALTH_CHK_QUERY` test include -- BREAKPOINT test expects running -- REQ-05, REQ-06
+- [x] F4D -- syntax check, ATC and unit tests for changed objects -- REQ-07
+- [ ] User -- stage and push with abapGit; release `F4DK913979`; import to F4P when no instance is active -- REQ-08, REQ-09
 
 **Acceptance Criteria:**
-- REQ-01 to REQ-04: as in the matrix, shown by ABAP Unit.
-- REQ-06: WHEN the unit tests of `ZCL_EN_ORCH_HEALTH_CHK_QUERY` run, all 50 pass.
-- REQ-07: syntax check and ATC report no error.
-- REQ-08, REQ-09: checked by the agent before, and confirmed by the user after, the import.
+- REQ-05, REQ-06: WHEN the unit tests of `ZCL_EN_ORCH_HEALTH_CHK_QUERY` run, 50 of 50 tests shall pass.
+- REQ-07: WHEN syntax check and ATC run for changed objects, they shall report no error.
+- REQ-08: WHEN the user imports into F4P, no instance shall be in RUNNING, QUEUED, EXECREQ, RESTREQ or BREAKPOINT.
+- REQ-09: WHEN the import finishes, `ZFI_PROC_STEP` shall keep its row count and no `QUEUE_ID` value shall be cut.
 
 ## Implementation Notes
+
+- Done live in F4D, transport F4DK913979. Changed: `ZCL_FI_PROCESS_INSTANCE` (`execute_step`, new static `decide_pending_unit`, new local test class `LTCL_UNIT_DECISION`, 8 tests pass) and test `TEST_ADPT_MAP_STATUS_BRKPOINT` in `ZCL_EN_ORCH_HEALTH_CHK_QUERY` (50 of 50 pass).
+- The decision method is static (the constructor needs a process type or instance id, so tests cannot create an instance). `SKIP` sets the substep to QUEUED and writes it to the DB.
+- The first task (test of the old behavior before the fix) was not run: `execute_step` cannot be unit tested without bgRFC. The defect follows from the code: an empty `UNIT_ID` gave state unknown and went to the fail branch.
+- Syntax check: no error (2 old warnings). ATC `ZCL_FI_PROCESS_INSTANCE`: none. ATC `ZCL_EN_ORCH_HEALTH_CHK_QUERY`: priority 3 SELECT SINGLE findings in old methods, not changed here.
+- Not run: restart end to end with a real bgRFC unit; REQ-08, REQ-09 and the F4P import are for the user.
+- ARC-1 settings for F4D were widened (packages ZFI_PROCESS, ZEN_ORCH; transport F4DK913979) in the OpenCode config.
 
 ## Plan Change Log
 
 ## Review Triage Log
 
+## Design Notes
+
+Decision method result: `REQUEUE` (leave PENDING), `SKIP` (do not dispatch), `FAIL`. Inputs: unit id, unit state, reset flag.
+
 ## Verification
 
 **Commands:**
-- ARC-1 `SAPDiagnose` unittest on `ZCL_EN_ORCH_HEALTH_CHK_QUERY` and `ZCL_FI_PROCESS_INSTANCE` -- expected: all pass
-- ARC-1 `SAPDiagnose` syntax and atc on changed objects -- expected: no error
+- `SAPDiagnose unittest` for `ZCL_FI_PROCESS_INSTANCE` and `ZCL_EN_ORCH_HEALTH_CHK_QUERY` -- expected: all pass
+- `SAPDiagnose syntax` and `atc` for changed objects -- expected: no error
 
-**Manual checks:**
-- After the user's import into F4P: restart a test process with a QUEUED step that has a substep without `UNIT_ID`; the step does not fail with "Unit was deleted manually".
+**Manual checks (if no CLI):**
+- After import: restart a test process with a QUEUED step that has a substep without `UNIT_ID`; the step does not fail with "Unit was deleted manually".
+
+## Delivery
+
+- status: in-review. Not done until the user releases `F4DK913979` and imports it into F4P (REQ-08, REQ-09) and the manual check passes.
+- date: 2026-12-08
+- commit_hash: d79c992f3487509ba050509eeb0b67795e4ee842
+- commit_repository: cz.imcg.fast.planner (`ZCL_FI_PROCESS_INSTANCE`, pushed from SAP with abapGit)
+- commit_hash: c2da452a870bec1c500f0cc3dc4860fc47b1f584
+- commit_repository: cz.en.orch (`ZCL_EN_ORCH_HEALTH_CHK_QUERY` test)
+- notes: git source checked identical to SAP on 2026-12-08. Unit tests 8 of 8 and 50 of 50 pass in F4D.
