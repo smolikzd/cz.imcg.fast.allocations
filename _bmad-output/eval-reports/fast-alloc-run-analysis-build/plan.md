@@ -97,3 +97,6 @@ Clarified by the user: the comparison should also cover different analyses (snap
 - Markdown showed a literal `<b>` tag; removed.
 - New warning: a queued step waited more than 10 minutes between the end of the previous step and its first substep start (found: 1 h 48 min for PHASE2).
 - Chart legend: "first analysis of this instance" (an older instance analysed later is not a start).
+
+## Changes (edit 6: found by looking at the page in the browser)
+- Pies were drawn as squares: slice circles r=16 with stroke-width 32 spill outside the 32x32 viewBox. Now r=8, stroke-width 16 (exactly a disk of radius 16). The numeric check of the slice sums could not catch this; a screenshot did.

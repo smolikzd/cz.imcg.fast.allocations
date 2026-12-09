@@ -87,7 +87,7 @@ const pie = (items) => {
   if (!total) return { html: "", md: "" };
   let start = 0;
   const slices = items.map((i, k) => {
-    const p = i.value / total * 100, c = `<circle r="16" cx="16" cy="16" pathLength="100" fill="none" stroke="${COLORS[k % 6]}" stroke-width="32" stroke-dasharray="${p.toFixed(3)} 100" stroke-dashoffset="-${start.toFixed(3)}"/>`;
+    const p = i.value / total * 100, c = `<circle r="8" cx="16" cy="16" pathLength="100" fill="none" stroke="${COLORS[k % 6]}" stroke-width="16" stroke-dasharray="${p.toFixed(3)} 100" stroke-dashoffset="-${start.toFixed(3)}"/>`;
     start += p; return c;
   }).join("");
   const legend = items.map((i, k) => `<li><i style="background:${COLORS[k % 6]}"></i>${esc(i.label)}: ${esc(i.text)} (${pct(i.value / total * 100)})</li>`).join("");
