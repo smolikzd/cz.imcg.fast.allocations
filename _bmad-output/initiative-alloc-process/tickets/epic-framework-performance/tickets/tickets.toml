@@ -55,3 +55,18 @@ target_repository = "planner"
 constitution_principles = ["Principle I - DDIC-First", "Principle II - SAP Standards", "Principle V - Error Handling"]
 notes = ["Evidence: 2026-12-09, dispatch time grows about with the square of the substep count (see story file)."]
 refine = true
+
+[[entry]]
+id = 5
+type = "story"
+title = "Show a QUEUE step as Running, with start time and substep total, while its substeps are dispatched"
+description = "While a QUEUE step plans and dispatches its substeps, which takes from minutes to hours for 100,000 or more substeps, the dashboard shows the step as Pending, without start time, and the instance shows 0 substeps. The step is working, so the framework shows it as Running with its start time and the substep total as soon as the dispatch begins."
+verify = "In a test instance with 5,000 or more substeps, the step header is RUNNING with a start time and the instance has the substep total before the first unit is registered, and a restart after an interrupted dispatch still dispatches the substeps again."
+covers = []
+after = [4]
+hitl = true
+risk = "medium"
+target_repository = "planner"
+constitution_principles = ["Principle II - SAP Standards", "Principle V - Error Handling"]
+notes = ["Evidence: 2026-12-09, instance 566F15D400081FD1BCF932F76244A000 in F4P, step 4 shown as Pending for more than 44 minutes while SM66 showed DB Insert on QRFC_I_QIN (see story file)."]
+refine = true

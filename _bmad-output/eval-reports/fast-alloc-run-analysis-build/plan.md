@@ -1,0 +1,71 @@
+# Smithy execution plan: fast-alloc-run-analysis
+
+Status: approved by the user.
+
+## Purpose
+Analyze one allocation run in one SAP system. Input: `company/year/period/allocation-id` plus the SID
+(for example `1000/2025/012/1` in `F4P`). Output: a KPI report that the user and project colleagues can
+read without any other context.
+
+## Consumer and bar
+Readers are the user and project colleagues. The report names the analyzed instance, shows the numbers,
+says what was and was not measured, and never presents a guess as a fact.
+
+## Description (as it will ship)
+Analyzes one allocation run's status, timing, estimates and queues in an SAP system. Use when the user says 'analyze allocation run 1000/2025/012/1 in F4P', 'statistics for allocation run' or 'how is the allocation run doing'.
+
+## Shape, registration, approach
+- Shape: plain skill (no persona, no memory).
+- Registration: single-skill module with its own `bmod.toml` and `help/routing.toml`.
+- Approach: `lean`.
+- Location: `.agents/skills/fast-alloc-run-analysis/`
+
+## Files
+| File | Content |
+|---|---|
+| `SKILL.md` | Goal, input, report contract (KPI list below), rules with reasons |
+| `reference/data-model.md` | Tables `ZFI_PROC_INST`, `ZFI_PROC_STEP`; status values; `QUEUE_ID` name format; framework estimate formula; 10,000-row limit |
+| `scripts/aggregate.js` | Code Mode snippet: pages through substeps, totals per step and per queue |
+| `assets/report.html` | Self-contained page layout (inline CSS, bars, warning box) |
+| `assets/report.md` | Markdown layout with the same sections |
+| `bmod.toml`, `help/routing.toml` | Registration |
+
+## Behavior rules
+- SID `XYZ` is reached through MCP server `ARC1-XYZ`. If it is not available, stop and say so.
+- Read-only. Never write to SAP.
+- Default instance: the latest one of the run. The user can pass an instance ID. All instances are listed in a history table.
+- Output per run: folder `_bmad-output/alloc-run-reports/<SID>_<company>-<year>-<period>-<alloc>_<yyyymmdd-hhmm>/`
+  with `report.html` and `report.md` (same numbers in both). Chat reply: 5-line summary and the folder path.
+- `alloc-run-reports/` is added to `.gitignore` (generated snapshots).
+
+## KPI list (version 2)
+1. Identity and history: instance ID, status, started by, all instances of the run.
+2. Timing: start, end, total duration, duration per step (pause gaps shown).
+3. Progress: steps and substeps, completed vs total.
+4. Health: error messages, failed or retried steps, stale-header check.
+5. Bottleneck: step with the largest share of time.
+6. Estimations: framework estimate (`EST_TOTAL_SECONDS`, `EST_REMAIN_SECONDS`) vs actual, error in %; for a running run its own ETA from real substep throughput.
+7. Queues, depth A: number of queues and generations, substeps per queue (min/max/avg), status per queue, top 5 slowest queues. "Show all queues" is an optional extra.
+
+Not included: business results (item counts, amounts), substep-level failure details.
+
+## Rests on
+- Purpose and input format: user's first message in this session.
+- KPI list: user's interest in statistics for run 1000/2025/012/1 in F4P, plus "estimations ... number of queues and their statistics".
+- Queue depth A (summary and top 5 slowest): user answered "A is ok".
+- Name prefix `fast-`: user said "not imcg but fast".
+- HTML output: user said "writing a self-contained html file would be nice".
+- Per-run folder with html and md: user said "the specific folder should be created with html and md file".
+- Approval and gitignore: user answered "yes".
+- SID to server `ARC1-<SID>`: assumption stated by Smithy; the user raised no objection.
+
+## Changes
+Found in the first trial (subagent run on 1000/2025/012/1 in F4P, instance still RUNNING):
+- Time source unclear (shell time local vs footer UTC): the script now returns `timing.analysedAtUtc` and `timing.folderStamp` (UTC); folder name and footer use them.
+- Duration of a running run was computed by hand (`TOTAL_DURATION` is `1-`): script returns `timing.elapsedSeconds`.
+- No rule for a run with no progress: added `timing.secondsSinceLastActivity` and a Health rule (labelled guesses).
+- Bottleneck rule did not cover "no substep started yet": use finished steps' header times and say so.
+- Placeholder fill was not described: SKILL.md now says to build one data object and render both files from it.
+- Header-vs-rows check was vague: now names `COMPLETED_STEPS` and `COMPLETED_SUBSTEPS`.
+- Removed unused variable in aggregate.js. "Tell the user" line now says "say in your reply".
+Earlier, before the trial: step header time is only dispatch time for steps with substeps; `RETRY_COUNT` 1 = one attempt (found by running aggregate.js on 324,390 substeps).
