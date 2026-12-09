@@ -84,3 +84,10 @@ Asked by the user: pie graphs and a comparison with runs of the same or similar 
 - New `scripts/render.mjs` (the trials each rewrote a renderer in Python or Node): writes report.html and report.md from result.json; warning rules live in the script (errors, failed, no progress, stale header, estimate far off, unbalanced queues, retries, restart reuse, newer instance, capped candidates).
 - Third trial found a duplicate identifier `join` in render.mjs (renderer did not load); fixed by renaming to `joinParts`. Re-run on the saved result.json: both files written, pie slices sum to 100, no leftover placeholders.
 - SKILL.md: `INSTANCE` constant named; renderer failure rule (report the error, no hand-written reports); result.json kept in the report folder.
+
+## Changes (edit 4: comparison with earlier analyses of the same run)
+Clarified by the user: the comparison should also cover different analyses (snapshots) of the same allocation run over time, taken while the run is going; "both approaches combined" = all instances of the run on one chart with a marker at each restart, and the change and estimates per instance.
+- `render.mjs` reads `result.json` of sibling folders `<SID>_<run>_*` (the analysis itself, then earlier ones), builds section 9 "Progress over time": table, SVG chart (one line per instance, dashed marker where an instance started), change and throughput since the previous analysis of the same instance, estimate of the remaining time (marked), warning "No progress between analyses". It prints a `since` line for the chat reply.
+- Layouts: `{{SINCE}}` under the title, section 9 `{{TREND}}`.
+- Tested with a synthetic history (4 analyses, 2 instances; a stalled 5th): numbers, chart markers and the no-progress warning are correct. Real reports made before this change have no result.json and do not count.
+- Unchanged: section 8 (comparison with other runs of similar volume), the data script, the description.

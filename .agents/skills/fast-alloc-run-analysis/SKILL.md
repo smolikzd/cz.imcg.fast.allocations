@@ -34,6 +34,8 @@ One run can have several instances (earlier ones are SUPERSEDED, FAILED or CANCE
 7. **Queues:** per step that has substeps: number of queues and generations, substeps per queue (minimum, maximum, average), status counts per queue, and the 5 slowest queues. A large gap between minimum and maximum means unbalanced load; say so. In the HTML, show the substeps by status as a pie. Show every queue only when the user asks.
 8. **Comparison:** this instance next to `comparison.own` (earlier instances of the same run, same volume) and `comparison.nearest` (the 5 runs closest in volume), with substeps, volume difference in %, duration, throughput per hour and the difference to this instance; in the HTML add bars of throughput. Header durations include pauses and restarts, so say the comparison is rough, and say how far the nearest volumes are from this run when they differ by more than 20 %. When `comparison.capped` is true, say the candidate list was cut.
 
+9. **Progress over time:** the analyses of this run that earlier runs of this skill saved (`result.json` in sibling report folders), shown in one table and one chart (HTML) with a line per instance and a dashed marker where a restart began. The renderer computes the change since the previous analysis of the same instance, the throughput between analyses, an estimate of the remaining time (marked as an estimate), and the warning "no progress between analyses". It needs nothing from you; earlier analyses count only when their folder holds a `result.json`.
+
 Business results (item counts, amounts) and substep-level failure details are outside this report; say so in its footer.
 
 ## Output
@@ -46,4 +48,4 @@ When the renderer fails, report its error output and stop; `result.json` stays i
 
 Open the written `report.md` and check it against your reading of the data before you reply: the renderer states what the numbers say, and you judge whether the story holds. When the report misses something the user needs, say so in the reply instead of editing the files by hand, so the files stay reproducible from `result.json`.
 
-In chat reply with five lines at most: the instance, status, total duration, the main finding, and the folder path.
+In chat reply with five lines at most: the instance, status, total duration, the main finding and the `since` line the renderer prints (the change since the previous analysis), and the folder path.

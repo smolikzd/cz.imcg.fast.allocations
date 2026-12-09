@@ -28,6 +28,7 @@
 <body>
 <h1>Allocation run {{RUN}} in {{SID}}</h1>
 <p class="sub">Instance {{INSTANCE_ID}} &middot; status <span class="tag">{{STATUS}}</span> &middot; started by {{STARTED_BY}}</p>
+{{SINCE}}
 
 <!-- One box per problem found: <div class="warn">...</div>, or class="warn bad" for errors. Use <div class="ok">No problems found.</div> when there are none. -->
 {{WARNINGS}}
@@ -64,6 +65,10 @@
 <h2>8. Comparison with similar runs</h2>
 <!-- Table: this instance first, then own earlier instances, then the 5 nearest by volume: run, instance, status, substeps, volume difference in %, duration, throughput (substeps per hour), difference to this instance. Then horizontal bars of throughput (class "bar"). State that header durations include pauses, so the comparison is rough, and name how far the nearest volumes are from this run. -->
 {{COMPARISON}}
+
+<h2>9. Progress over time</h2>
+<!-- Earlier analyses of this run saved in the report folders: chart, table and estimate. Filled by render.mjs. -->
+{{TREND}}
 
 <!-- PIE FORMAT. Each pie is <div class="pie"><svg viewBox="0 0 32 32"> one circle per slice </svg><ul> legend, one li per slice with a coloured <i> and "label: value (NN %)" </ul></div>.
      A slice is <circle r="16" cx="16" cy="16" pathLength="100" fill="none" stroke="COLOUR" stroke-width="32" stroke-dasharray="PCT 100" stroke-dashoffset="-START"/> where PCT is the share in percent and START the sum of the shares before it. Colours: #3b6ea5, #e0a100, #2e7d32, #c62828, #7b5ea7, #8a9099. Pies need nothing from outside the file. -->

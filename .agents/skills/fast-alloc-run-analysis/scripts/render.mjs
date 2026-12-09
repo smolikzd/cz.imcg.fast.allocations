@@ -1,8 +1,8 @@
 // Renders report.html and report.md from the result of aggregate.js.
 // Run by the agent: node render.mjs <result.json> <output-folder>
 // Both files come from the same numbers; the warning rules live here, so they do not depend on wording.
-import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, existsSync } from "node:fs";
+import { dirname, join, resolve, basename } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const [, , inFile, outDir] = process.argv;
@@ -74,7 +74,7 @@ const tbl = (head, rows, numCols = []) => ({
   md: `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map((r) => `| ${r.map((c) => String(c).replace(/<[^>]+>/g, "").replace(/&hellip;/g, "…").replace(/\|/g, "/")).join(" | ")} |`).join("\n"),
 });
 const para = (t) => ({ html: `<p>${t}</p>`, md: t });
-const joinParts = (...x) => ({ html: x.map((y) => y.html).join("\n"), md: x.map((y) => y.md).join("\n\n") });
+const joinParts = (...x) => { x = x.filter(Boolean); return { html: x.map((y) => y.html).join("\n"), md: x.map((y) => y.md).join("\n\n") }; };
 const COLORS = ["#3b6ea5", "#e0a100", "#2e7d32", "#c62828", "#7b5ea7", "#8a9099"];
 const pie = (items) => {
   const total = items.reduce((n, i) => n + i.value, 0);
@@ -161,6 +161,74 @@ const comparison = joinParts(
   para(`Rough comparison: header durations include pauses and restarts. ${K.nearest.length && far > 0.2 ? `The nearest other volumes differ from this run by up to ${pct(far * 100)}.` : ""} ${me.comparable ? "" : "The throughput of this instance is not comparable: " + (T.running ? "it is still running." : "it reused earlier work, so its header duration is short.")} Median throughput of the reference runs: ${n0(K.medianThroughputPerHour)} substeps per hour.`),
   compTable, { html: barsHtml, md: "" });
 
+
+// ---- progress over time: earlier analyses of the same SID and run, read from their result.json
+const toSnap = (J) => {
+  const st = J.steps || [], all = {};
+  for (const x of st) for (const [k, v] of Object.entries(x.substeps.status)) all[k] = (all[k] || 0) + v;
+  const t = Date.parse(J.timing.analysedAtUtc) / 1000;
+  return {
+    t, inst: J.chosen.INSTANCE_ID, status: J.chosen.STATUS, running: J.timing.running,
+    stepsDone: st.filter((x) => x.status === "COMPLETED").length, stepsTotal: st.length,
+    done: all.COMPLETED || 0, pending: all.PENDING || 0, total: J.comparison ? J.comparison.volume : st.reduce((n, x) => n + x.substeps.total, 0),
+    lastAct: J.timing.running && J.timing.secondsSinceLastActivity != null ? t - J.timing.secondsSinceLastActivity : null,
+    step: (st.find((x) => x.status === "RUNNING") || st.find((x) => x.status === "PENDING") || {}).step || "–",
+  };
+};
+const snaps = [];
+const parent = dirname(resolve(outDir)), prefix = `${R.sid}_${R.run.replace(/\//g, "-")}_`;
+if (existsSync(parent)) for (const d of readdirSync(parent)) {
+  const f = join(parent, d, "result.json");
+  if (!d.startsWith(prefix) || resolve(parent, d) === resolve(outDir) || !existsSync(f)) continue;
+  try { const J = JSON.parse(readFileSync(f, "utf8")); if (J.sid === R.sid && J.run === R.run && J.timing && J.chosen) snaps.push(toSnap(J)); } catch { /* unreadable snapshot: skip */ }
+}
+snaps.push(toSnap(R));
+snaps.sort((a, b) => a.t - b.t);
+const rate = (a, b) => (b.t > a.t ? (b.done - a.done) / ((b.t - a.t) / 3600) : null);
+const instances = [...new Set(snaps.map((x) => x.inst))];
+const rowsT = snaps.map((x, i) => {
+  const prev = snaps.slice(0, i).reverse().find((y) => y.inst === x.inst);
+  const r = prev ? rate(prev, x) : null;
+  return [epoch(x.t), "…" + x.inst.slice(-8), x.status, `${x.stepsDone} of ${x.stepsTotal}`, n0(x.done), n0(x.pending), x.total ? pct(x.done / x.total * 100) : "–",
+    prev ? (x.done - prev.done >= 0 ? "+" : "−") + n0(Math.abs(x.done - prev.done)) + ` in ${dur(x.t - prev.t)}` : "first analysis of this instance", r === null ? "–" : n0(r)];
+});
+const cur = snaps[snaps.length - 1], prevSame = snaps.slice(0, -1).reverse().find((y) => y.inst === cur.inst);
+const first = snaps.find((y) => y.inst === cur.inst);
+let sinceText = "First analysis of this instance saved with result.json; the next analyses will show the change.", trendNote = "";
+if (prevSame) {
+  const r = rate(prevSame, cur), rAll = rate(first, cur), gain = cur.done - prevSame.done;
+  sinceText = `Since the previous analysis (${dur(cur.t - prevSame.t)} ago): ${gain >= 0 ? "+" : "−"}${n0(Math.abs(gain))} completed substeps` + (r !== null ? `, ${n0(r)} substeps per hour` : "") + ".";
+  if (cur.running && cur.total > cur.done) {
+    const left = cur.total - cur.done, eta = (x) => (x && x > 0 ? "about " + dur(left / x * 3600) : "not possible (no progress)");
+    trendNote = `Estimate, marked as such: with the throughput of the latest interval the rest takes ${eta(r)}; with the average since the first analysis ${eta(rAll)}.`;
+  }
+  if (cur.running && gain === 0 && prevSame.running && cur.lastAct !== null && prevSame.lastAct !== null && Math.abs(cur.lastAct - prevSame.lastAct) < 60 && cur.t - prevSame.t > 300)
+    W.push({ bad: true, text: `No progress between analyses: ${dur(cur.t - prevSame.t)} passed, no substep completed and no new activity.` });
+}
+const others = instances.filter((i) => i !== cur.inst);
+const chart = (() => {
+  if (snaps.length < 2) return "";
+  const t0 = snaps[0].t, t1 = Math.max(snaps[snaps.length - 1].t, t0 + 1), W0 = 600, H0 = 200, L = 40, B = 25;
+  const x = (t) => L + (t - t0) / (t1 - t0) * (W0 - L - 10), y = (p) => H0 - B - p / 100 * (H0 - B - 10);
+  let g = [0, 50, 100].map((p) => `<line x1="${L}" x2="${W0 - 10}" y1="${y(p)}" y2="${y(p)}" stroke="#e6eaef"/><text x="${L - 4}" y="${y(p) + 3}" font-size="9" text-anchor="end" fill="#5b6776">${p} %</text>`).join("");
+  instances.forEach((ins, k) => {
+    const pts = snaps.filter((q) => q.inst === ins).map((q) => [x(q.t), y(q.total ? q.done / q.total * 100 : 0)]);
+    const c = COLORS[k % 6];
+    if (k > 0) g += `<line x1="${pts[0][0]}" x2="${pts[0][0]}" y1="10" y2="${H0 - B}" stroke="${c}" stroke-dasharray="3 3"/>`;
+    g += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map((q) => q.join(",")).join(" ")}"/>` + pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`).join("");
+  });
+  g += `<text x="${L}" y="${H0 - 8}" font-size="9" fill="#5b6776">${epoch(t0)}</text><text x="${W0 - 10}" y="${H0 - 8}" font-size="9" text-anchor="end" fill="#5b6776">${epoch(t1)}</text>`;
+  const legend = instances.map((ins, k) => `<li><i style="background:${COLORS[k % 6]}"></i>instance …${ins.slice(-8)}${k > 0 ? " (dashed line: where it started)" : ""}</li>`).join("");
+  return `<div class="pie"><svg viewBox="0 0 ${W0} ${H0}" style="width:600px;height:200px;transform:none">${g}</svg><ul>${legend}</ul></div>`;
+})();
+const trend = joinParts(
+  para(`Analyses of run ${esc(R.run)} in ${esc(R.sid)} that saved a result.json: ${snaps.length}, covering ${instances.length} instance${instances.length > 1 ? "s" : ""}. Percent done is completed substeps of the substep total.` + (others.length ? ` Earlier instances (restarts) are part of the table and the chart; the change and the estimates use the instance analyzed now.` : "")),
+  { html: chart, md: "" },
+  tbl(["Analysed (UTC)", "Instance", "Status", "Steps done", "Substeps completed", "Pending", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
+  trendNote ? para(trendNote) : null,
+);
+trend.html = trend.html.replace(/\n{2,}/g, "\n"); 
+
 // ---- fill the layouts
 const hdrHtml = (t) => (t.html ?? t);
 const warnHtml = W.length ? W.map((w) => `<div class="warn${w.bad ? " bad" : ""}">${esc(w.text)}</div>`).join("\n") : `<div class="ok">No problems found.</div>`;
@@ -170,7 +238,7 @@ const vars = (kind) => {
   return {
     RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: T.analysedAtUtc.slice(0, 16).replace("T", " ") + " UTC",
     WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progress), HEALTH: f(health),
-    PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison),
+    PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison), TREND: f(trend), SINCE: kind === "html" ? `<p class="sub">${esc(sinceText)}</p>` : sinceText,
   };
 };
 mkdirSync(outDir, { recursive: true });
@@ -182,4 +250,4 @@ for (const [file, kind] of [["report.html", "html"], ["report.md", "md"]]) {
   if (left) { console.error("unfilled placeholders: " + left.join(", ")); process.exit(1); }
   writeFileSync(join(outDir, file), t);
 }
-console.log(JSON.stringify({ outDir, warnings: W.length, topStep: top ? top.step : null }));
+console.log(JSON.stringify({ outDir, warnings: W.length, topStep: top ? top.step : null, analyses: snaps.length, since: sinceText }));

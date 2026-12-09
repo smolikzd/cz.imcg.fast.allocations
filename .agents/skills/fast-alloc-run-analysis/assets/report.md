@@ -2,6 +2,8 @@
 
 Instance `{{INSTANCE_ID}}` · status **{{STATUS}}** · started by {{STARTED_BY}}
 
+{{SINCE}}
+
 <!-- One line per problem found, starting with "⚠️". When there are none: "No problems found." -->
 {{WARNINGS}}
 
@@ -33,6 +35,10 @@ Instance `{{INSTANCE_ID}}` · status **{{STATUS}}** · started by {{STARTED_BY}}
 ## 8. Comparison with similar runs
 <!-- Table: this instance first, then own earlier instances, then the 5 nearest by volume: run, instance, status, substeps, volume difference in %, duration, throughput (substeps per hour), difference to this instance. State that header durations include pauses, so the comparison is rough, and how far the nearest volumes are from this run. -->
 {{COMPARISON}}
+
+## 9. Progress over time
+<!-- Earlier analyses of this run saved in the report folders: table and estimate. Filled by render.mjs. -->
+{{TREND}}
 
 ---
 System {{SID}} · instance {{INSTANCE_ID}} · analysed {{ANALYSED_AT}}.
