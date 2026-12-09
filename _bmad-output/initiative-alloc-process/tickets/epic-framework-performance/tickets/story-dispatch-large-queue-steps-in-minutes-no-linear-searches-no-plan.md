@@ -8,9 +8,9 @@ baseline_revision: 'c9bd1598d35ef865117d6d3a04ef53dae19c5fea (planning repo); pl
 route: full
 route_source: pinned
 risk: medium
-review: ''
-review_source: ''
-lenses_ran: []
+review: quick
+review_source: pinned
+lenses_ran: [adversarial, edge-case-hunter, verification-gap]
 review_loop_iteration: 0
 context:
   - _bmad-output/initiative-alloc-process/tickets/epic-framework-performance/tickets/story-reduce-substep-and-polling-overhead-plan.md
@@ -99,3 +99,17 @@ Run `…D1D2000` in F4P (allocation 1, company code 1000, 2026/009, 170,417 subs
 | 11:15 to 11:20 | 1,744 | 5.81 | 0.579 | 3.37 |
 
 - All 5 queues are used equally (about 340 substeps each per window), no failed substeps. Parallelism = per second x average duration. Estimate before the change: about 5.7 per second, step 0004 ends about 19:00 UTC.
+
+## Review Triage Log
+
+Review 2026-12-09 of the diff planner d1bfc39..f05176c (3 lenses, 30 findings, many overlapping). Fixed in F4D (transport F4DK917520, second edit, not yet pushed by abapGit):
+- `mt_steps` was not updated for dispatched rows, but `save_instance` writes the whole `mt_steps`, so an exception path could overwrite unit IDs. Fix: after `APPEND ... TO lt_disp` the row in `mt_steps` gets status, result_data and unit_id (binary search, `mt_steps` is sorted by step and substep after the reload).
+- The safety branch (queue_id initial) commits in the loop while `lt_disp` was not written. Fix: flush `lt_disp` before it.
+- The exception "still has no queue_id" did not flush `lt_disp`. Fix: flush before it.
+- After a failed unit the destination object is reused. Fix: `CLEAR my_destination` in the CATCH, so the next substep gets a fresh object (as before).
+Not changed, with reason:
+- Mid-dispatch commit in the failure path (`update_step_status` commits), dead `sy-subrc` check after `COMMIT WORK`, kept error text on restart: all existing behavior, and the story says status transitions and commit order must not change.
+- `sy-subrc` of `MODIFY ... FROM TABLE`: database errors end in a dump, not in `sy-subrc`.
+- Full reload of `mt_steps` after the round-robin: the 26.1 code reloads it the same way before the polling loop, and every `update_step_status` already writes the row at once.
+- Sorted secondary key on `mt_steps`: needs a change of the class definition; the failure path reads linearly only for failing substeps.
+Verification gap (accepted): REQ-04 to REQ-08 and the 15-minute target can only be proven by a real dispatch. The cheap check is a real run with about 200 substeps before the large run.
