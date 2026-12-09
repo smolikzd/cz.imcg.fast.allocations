@@ -26,6 +26,18 @@ const at = (t) => {
   return !m || m[1] === "0000" ? "not yet" : `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`;
 };
 const epoch = (e) => (e === null || e === undefined ? "–" : new Date(e * 1000).toISOString().slice(0, 16).replace("T", " "));
+const PRAGUE = new Intl.DateTimeFormat("en-GB", { timeZone: "Europe/Prague", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
+const cetParts = (e) => {
+  const m0 = Math.floor(e / 60) * 60, p = Object.fromEntries(PRAGUE.formatToParts(new Date(m0 * 1000)).filter((x) => x.type !== "literal").map((x) => [x.type, x.value]));
+  const off = (Date.UTC(+p.year, +p.month - 1, +p.day, +p.hour, +p.minute) / 1000 - m0) / 3600;
+  return { date: `${p.year}-${p.month}-${p.day}`, hm: `${p.hour}:${p.minute}`, label: off === 2 ? "CEST" : "CET" };
+};
+// UTC and Prague local time (CET in winter, CEST in summer) side by side
+const tt = (e) => { if (e === null || e === undefined) return "–"; const u = epoch(e), c = cetParts(e); return `${u} UTC (${c.date === u.slice(0, 10) ? "" : c.date + " "}${c.hm} ${c.label})`; };
+// Table cell: UTC on the first line, Prague time on the second (one line in the markdown)
+const ttc = (e) => { if (e === null || e === undefined) return "–"; const u = epoch(e), c = cetParts(e); return `<span class="t">${u} UTC<br>(${c.date === u.slice(0, 10) ? "" : c.date + " "}${c.hm} ${c.label})</span>`; };
+const hdrEpoch = (x) => { const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(x || "").trim()); return m && m[1] !== "0000" ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 : null; };
+const atT = (x) => (hdrEpoch(x) === null ? "not yet" : ttc(hdrEpoch(x)));
 const pct = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "") + " %";
 
 const C = R.chosen, steps = R.steps, T = R.timing, K = R.comparison;
@@ -75,9 +87,9 @@ if (K.capped) W.push({ text: "The list of comparison candidates was cut at 2,000
 
 // ---- sections: every builder returns { html, md }
 const tbl = (head, rows, numCols = []) => ({
-  html: `<table>\n<tr>${head.map((h, i) => `<th${numCols.includes(i) ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr>\n` +
-    rows.map((r) => `<tr>${r.map((c, i) => `<td${numCols.includes(i) ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("\n") + "\n</table>",
-  md: `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map((r) => `| ${r.map((c) => String(c).replace(/<[^>]+>/g, "").replace(/&hellip;/g, "…").replace(/\|/g, "/")).join(" | ")} |`).join("\n"),
+  html: `<div class="scroll"><table>\n<tr>${head.map((h, i) => `<th${numCols.includes(i) ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr>\n` +
+    rows.map((r) => `<tr>${r.map((c, i) => `<td${numCols.includes(i) ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("\n") + "\n</table></div>",
+  md: `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map((r) => `| ${r.map((c) => String(c).replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/&hellip;/g, "…").replace(/\|/g, "/")).join(" | ")} |`).join("\n"),
 });
 const para = (t) => ({ html: `<p>${t}</p>`, md: t });
 const joinParts = (...x) => { x = x.filter(Boolean); return { html: x.map((y) => y.html).join("\n"), md: x.map((y) => y.md).join("\n\n") }; };
@@ -95,17 +107,17 @@ const pie = (items) => {
 };
 const bar = (p) => `<div class="bar"><span style="width:${Math.max(1, Math.min(100, p))}%"></span></div>`;
 
-const history = tbl(["Instance (end of ID)", "Status", "Created by", "Started by", "Started (UTC)", "Ended (UTC)", "Substeps"],
+const history = tbl(["Instance (end of ID)", "Status", "Created by", "Started by", "Started", "Ended", "Substeps"],
   R.instances.map((i) => {
     const me = i.INSTANCE_ID === C.INSTANCE_ID;
     const id = "…" + i.INSTANCE_ID.slice(-8) + (me ? " (analyzed)" : "");
-    return [me ? `<b>${id}</b>` : id, i.STATUS, i.CREATED_BY, i.STARTED_BY, at(i.STARTED_AT), at(i.ENDED_AT), n0(num(i.TOTAL_SUBSTEPS)) + (me && num(i.TOTAL_SUBSTEPS) !== volume ? ` (header: ${n0(num(i.TOTAL_SUBSTEPS))}; rows: ${n0(volume)})` : "")];
+    return [me ? `<b>${id}</b>` : id, i.STATUS, i.CREATED_BY, i.STARTED_BY, atT(i.STARTED_AT), atT(i.ENDED_AT), n0(num(i.TOTAL_SUBSTEPS)) + (me && num(i.TOTAL_SUBSTEPS) !== volume ? ` (header: ${n0(num(i.TOTAL_SUBSTEPS))}; rows: ${n0(volume)})` : "")];
   }), [6]);
 
 const timingNote = `${T.running ? `Elapsed since start: ${dur(T.elapsedSeconds)}. ` : ""}Steps with substeps show their substep window and busy time, because their header times only the dispatch.`;
-const timing = joinParts(para(timingNote), tbl(["Step", "Type", "Status", "Header start (UTC)", "Header time", "Substep window (UTC)", "Busy time", "Effective time"],
-  steps.map((s) => [s.step, s.type, s.status, at(s.started), dur(s.seconds),
-    s.substeps.total ? `${epoch(s.substeps.firstStart)} to ${epoch(s.substeps.lastEnd)}` : "–",
+const timing = joinParts(para(timingNote), tbl(["Step", "Type", "Status", "Header start", "Header time", "Substep window", "Busy time", "Effective time"],
+  steps.map((s) => [s.step, s.type, s.status, atT(s.started), dur(s.seconds),
+    s.substeps.total ? `${ttc(s.substeps.firstStart)} to<br>${ttc(s.substeps.lastEnd)}` : "–",
     s.substeps.total ? dur(s.substeps.busySeconds) : "–", dur(s.effectiveSeconds)], ), [4, 6, 7]));
 
 const progress = tbl(["Measure", "Header says", "Rows say"], [
@@ -197,7 +209,7 @@ const instances = [...new Set(snaps.map((x) => x.inst))];
 const rowsT = snaps.map((x, i) => {
   const prev = snaps.slice(0, i).reverse().find((y) => y.inst === x.inst);
   const r = prev ? rate(prev, x) : null;
-  return [epoch(x.t), "…" + x.inst.slice(-8), x.status, `${x.stepsDone} of ${x.stepsTotal}`, n0(x.done), n0(x.pending), x.total ? pct(x.done / x.total * 100) : "–",
+  return [ttc(x.t), "…" + x.inst.slice(-8), x.status, `${x.stepsDone} of ${x.stepsTotal}`, n0(x.done), n0(x.pending), x.total ? pct(x.done / x.total * 100) : "–",
     prev ? (x.done - prev.done >= 0 ? "+" : "−") + n0(Math.abs(x.done - prev.done)) + ` in ${dur(x.t - prev.t)}` : "first analysis of this instance", r === null ? "–" : n0(r)];
 });
 const cur = snaps[snaps.length - 1], prevSame = snaps.slice(0, -1).reverse().find((y) => y.inst === cur.inst);
@@ -232,7 +244,7 @@ const chart = (() => {
 const trend = joinParts(
   para(`Analyses of run ${esc(R.run)} in ${esc(R.sid)} that saved a result.json: ${snaps.length}, covering ${instances.length} instance${instances.length > 1 ? "s" : ""}. Percent done is completed substeps of the substep total.` + (others.length ? ` Earlier instances (restarts) are part of the table and the chart; the change and the estimates use the instance analyzed now.` : "")),
   { html: chart, md: "" },
-  tbl(["Analysed (UTC)", "Instance", "Status", "Steps done", "Substeps completed", "Not completed yet", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
+  tbl(["Analysed", "Instance", "Status", "Steps done", "Substeps completed", "Not completed yet", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
   trendNote ? para(trendNote) : null,
 );
 trend.html = trend.html.replace(/\n{2,}/g, "\n"); 
@@ -247,7 +259,7 @@ const endedAt = parseTs(C.ENDED_AT);
 let headline;
 if (endedAt !== null) {
   const ok = C.STATUS === "COMPLETED" || C.STATUS === "SUPERSEDED";
-  headline = { bad: !ok, k: ok ? "Run ended" : `Run stopped (${C.STATUS})`, v: epoch(endedAt) + " UTC", s: `Started ${at(C.STARTED_AT)} UTC. Header duration ${dur(num(C.TOTAL_DURATION))}.`, b: T.reusedEarlierWork ? "The header duration covers only the last resume of a restarted instance." : "" };
+  headline = { bad: !ok, k: ok ? "Run ended" : `Run stopped (${C.STATUS})`, v: tt(endedAt), s: `Started ${atT(C.STARTED_AT)}. Header duration ${dur(num(C.TOTAL_DURATION))}.`, b: T.reusedEarlierWork ? "The header duration covers only the last resume of a restarted instance." : "" };
 } else {
   const remSub = steps.reduce((n, x) => n + (x.substeps.total ? x.substeps.total - (x.substeps.status.COMPLETED || 0) - (x.substeps.status.FAILED || 0) : 0), 0);
   const withSub = steps.filter((x) => x.substeps.total && x.substeps.firstStart);
@@ -276,8 +288,8 @@ if (endedAt !== null) {
     const base = nowE + (remSub > 0 ? remSub / rateH * 3600 : 0);
     const c = base + sum(mid), l = base + sum(lo), h2 = base + sum(hi);
     headline = {
-      bad: false, k: "Expected end of the run (estimate)", v: epoch(c) + " UTC",
-      s: `in about ${dur(c - nowE)}.` + (h2 - l > 900 ? ` Range: ${epoch(l)} to ${epoch(h2)} UTC.` : ""),
+      bad: false, k: "Expected end of the run (estimate)", v: tt(c),
+      s: `in about ${dur(c - nowE)}.` + (h2 - l > 900 ? ` Range: ${tt(l)} to ${tt(h2)}.` : ""),
       b: `Basis: ${n0(remSub)} substeps still to do at ${n0(rateH || 0)} per hour (${basisRate || "no substeps left"})` + (notes.length ? `; not started yet: ${notes.join("; ")}` : "") +
         (missing.length ? `; not included, no history: ${missing.join(", ")}` : "") + ". Rough: the throughput can change, and later steps differ a lot between instances.",
     };
@@ -291,7 +303,7 @@ const warnMd = W.length ? W.map((w) => "⚠️ " + w.text).join("\n") : "No prob
 const vars = (kind) => {
   const f = (s) => (kind === "html" ? s.html : s.md);
   return {
-    RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: T.analysedAtUtc.slice(0, 16).replace("T", " ") + " UTC",
+    RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: tt(Date.parse(T.analysedAtUtc) / 1000),
     WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progress), HEALTH: f(health),
     PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison), TREND: f(trend), HEADLINE: kind === "html" ? `<div class="kpi${headline.bad ? " bad" : ""}"><div class="k">${esc(headline.k)}</div><div class="v">${esc(headline.v)}</div><div class="s">${esc(headline.s)}</div>${headline.b ? `<div class="b">${esc(headline.b)}</div>` : ""}</div>` : `> **${headline.k}: ${headline.v}**  \n> ${headline.s}${headline.b ? "  \n> " + headline.b : ""}`, SINCE: kind === "html" ? `<p class="sub">${esc(sinceText)}</p>` : sinceText,
   };

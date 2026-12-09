@@ -107,3 +107,9 @@ Asked by the user: the main KPI, when it all ends, should be emphasized.
 - `aggregate.js` returns `comparison.stepHistory`: header durations per step type from the finished earlier instances of this run (PHASE3 took 1 h 00 min and 12 h 51 min in F4P, so the range is wide).
 - Median fixed for an even number of values (average of the two middle ones).
 - SKILL.md: headline KPI described; the chat reply starts with the expected end.
+
+## Changes (edit 8: times in CET)
+Asked by the user: add times in CET.
+- `render.mjs` shows every time as UTC plus Prague local time (`Europe/Prague` rules: CET in winter, CEST in summer; the label follows the real offset; the Prague date is added when it differs from the UTC date). Checked at the DST changes and near midnight.
+- Table cells show UTC on the first line and Prague time on the second (`.t`, no wrapping); tables sit in a scroll box (`.scroll`) and the page is up to 1200 px wide, so a narrow window does not cut columns. The chart axis stays in UTC.
+- Found by looking at the page in the browser: first version wrapped times into five lines, then cut table columns in a narrow panel.
