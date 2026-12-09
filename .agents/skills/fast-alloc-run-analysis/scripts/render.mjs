@@ -184,6 +184,8 @@ if (existsSync(parent)) for (const d of readdirSync(parent)) {
 }
 snaps.push(toSnap(R));
 snaps.sort((a, b) => a.t - b.t);
+const cutoff = toSnap(R).t;
+snaps.splice(0, snaps.length, ...snaps.filter((x) => x.t <= cutoff)); // a re-rendered older report shows its own state
 const rate = (a, b) => (b.t > a.t ? (b.done - a.done) / ((b.t - a.t) / 3600) : null);
 const instances = [...new Set(snaps.map((x) => x.inst))];
 const rowsT = snaps.map((x, i) => {
