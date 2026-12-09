@@ -83,3 +83,19 @@ Repeated code stays repeated (the block flush appears three times); no new metho
 
 - ARC-1 `SAPActivate` of the class, then `SAPDiagnose(action="unittest")`: all tests pass.
 - Human (hitl): SAT trace of the dispatch, and a run with 100,000 or more substeps and a new allocation ID; then ARC-1 calculation of minutes from step 0003 `ENDED_AT` to the earliest step 0004 substep `STARTED_AT`, compared with the baselines (104,770: 48 min; 128,445: 75 min; 156,525: 98 min), and `ZFI_ALLOC_ITEMS` compared with an earlier run.
+
+## Measurements
+
+Run `…D1D2000` in F4P (allocation 1, company code 1000, 2026/009, 170,417 substeps), old dispatch code, story 26.1 active. All times UTC.
+
+- Dispatch (old code): step 0003 ended 08:50:20, first step 0004 substep started 10:29:53, so 99.6 minutes (baseline for REQ-01 at 170,417 substeps).
+- Snapshot before the change of the bgRFC parallelism (header: 15,923 of 170,417 completed at 11:19:56), four windows of 5 minutes, substeps ended in the window:
+
+| Window | Substeps | Per second | Average substep duration (s) | Parallelism |
+|---|---|---|---|---|
+| 11:00 to 11:05 | 1,666 | 5.55 | 0.593 | 3.29 |
+| 11:05 to 11:10 | 1,739 | 5.80 | 0.584 | 3.39 |
+| 11:10 to 11:15 | 1,707 | 5.69 | 0.587 | 3.34 |
+| 11:15 to 11:20 | 1,744 | 5.81 | 0.579 | 3.37 |
+
+- All 5 queues are used equally (about 340 substeps each per window), no failed substeps. Parallelism = per second x average duration. Estimate before the change: about 5.7 per second, step 0004 ends about 19:00 UTC.
