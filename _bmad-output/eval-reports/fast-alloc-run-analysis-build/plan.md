@@ -91,3 +91,9 @@ Clarified by the user: the comparison should also cover different analyses (snap
 - Layouts: `{{SINCE}}` under the title, section 9 `{{TREND}}`.
 - Tested with a synthetic history (4 analyses, 2 instances; a stalled 5th): numbers, chart markers and the no-progress warning are correct. Real reports made before this change have no result.json and do not count.
 - Unchanged: section 8 (comparison with other runs of similar volume), the data script, the description.
+
+## Changes (edit 5: first real run with progress, 1000/2025/012/1 in F4P at 16:27 UTC)
+- Trend column counted only PENDING; substeps in status QUEUED showed 0. Now "Not completed yet" = total minus completed (minus failed).
+- Markdown showed a literal `<b>` tag; removed.
+- New warning: a queued step waited more than 10 minutes between the end of the previous step and its first substep start (found: 1 h 48 min for PHASE2).
+- Chart legend: "first analysis of this instance" (an older instance analysed later is not a start).

@@ -61,6 +61,12 @@ for (const s of queued) {
   const p = s.queues.perQueue;
   if (p.min > 0 && p.max / p.min > 1.2) W.push({ text: `Queues of step ${s.step} are unbalanced: ${n0(p.min)} to ${n0(p.max)} substeps per queue.` });
 }
+const stepEnd = (x) => { const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(x.ended || "")); return m && m[1] !== "0000" ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 : null; };
+steps.forEach((x, i) => {
+  const prev = steps[i - 1], pe = prev ? stepEnd(prev) : null;
+  if (x.substeps.firstStart && pe && x.substeps.firstStart - pe > 600 && x.substeps.firstStart > pe)
+    W.push({ text: `Step ${x.step} (${x.type}) waited ${dur(x.substeps.firstStart - pe)} between the end of step ${prev.step} and its first substep start (dispatch or another wait).` });
+});
 if (retried) W.push({ text: `${n0(retried)} substeps ran more than once (RETRY_COUNT above 1).` });
 if (T.reusedEarlierWork) W.push({ text: `Rows of this instance date from ${T.earliestActivityUtc.slice(0, 10)}, before its start: a restart reused finished work. The header duration covers only the last resume.` });
 const newer = R.instances.filter((i) => i.INSTANCE_ID !== C.INSTANCE_ID && at(i.STARTED_AT) > at(C.STARTED_AT));
@@ -96,7 +102,7 @@ const history = tbl(["Instance (end of ID)", "Status", "Created by", "Started by
     return [me ? `<b>${id}</b>` : id, i.STATUS, i.CREATED_BY, i.STARTED_BY, at(i.STARTED_AT), at(i.ENDED_AT), n0(num(i.TOTAL_SUBSTEPS)) + (me && num(i.TOTAL_SUBSTEPS) !== volume ? ` (header: ${n0(num(i.TOTAL_SUBSTEPS))}; rows: ${n0(volume)})` : "")];
   }), [6]);
 
-const timingNote = `${T.running ? `Elapsed since start: <b>${dur(T.elapsedSeconds)}</b>. ` : ""}Steps with substeps show their substep window and busy time, because their header times only the dispatch.`;
+const timingNote = `${T.running ? `Elapsed since start: ${dur(T.elapsedSeconds)}. ` : ""}Steps with substeps show their substep window and busy time, because their header times only the dispatch.`;
 const timing = joinParts(para(timingNote), tbl(["Step", "Type", "Status", "Header start (UTC)", "Header time", "Substep window (UTC)", "Busy time", "Effective time"],
   steps.map((s) => [s.step, s.type, s.status, at(s.started), dur(s.seconds),
     s.substeps.total ? `${epoch(s.substeps.firstStart)} to ${epoch(s.substeps.lastEnd)}` : "–",
@@ -170,7 +176,7 @@ const toSnap = (J) => {
   return {
     t, inst: J.chosen.INSTANCE_ID, status: J.chosen.STATUS, running: J.timing.running,
     stepsDone: st.filter((x) => x.status === "COMPLETED").length, stepsTotal: st.length,
-    done: all.COMPLETED || 0, pending: all.PENDING || 0, total: J.comparison ? J.comparison.volume : st.reduce((n, x) => n + x.substeps.total, 0),
+    done: all.COMPLETED || 0, pending: Object.entries(all).filter(([k]) => k !== "COMPLETED" && k !== "FAILED").reduce((n, [, v]) => n + v, 0), total: J.comparison ? J.comparison.volume : st.reduce((n, x) => n + x.substeps.total, 0),
     lastAct: J.timing.running && J.timing.secondsSinceLastActivity != null ? t - J.timing.secondsSinceLastActivity : null,
     step: (st.find((x) => x.status === "RUNNING") || st.find((x) => x.status === "PENDING") || {}).step || "–",
   };
@@ -220,13 +226,13 @@ const chart = (() => {
     g += `<polyline fill="none" stroke="${c}" stroke-width="2" points="${pts.map((q) => q.join(",")).join(" ")}"/>` + pts.map((q) => `<circle cx="${q[0]}" cy="${q[1]}" r="3" fill="${c}"/>`).join("");
   });
   g += `<text x="${L}" y="${H0 - 8}" font-size="9" fill="#5b6776">${epoch(t0)}</text><text x="${W0 - 10}" y="${H0 - 8}" font-size="9" text-anchor="end" fill="#5b6776">${epoch(t1)}</text>`;
-  const legend = instances.map((ins, k) => `<li><i style="background:${COLORS[k % 6]}"></i>instance …${ins.slice(-8)}${k > 0 ? " (dashed line: where it started)" : ""}</li>`).join("");
+  const legend = instances.map((ins, k) => `<li><i style="background:${COLORS[k % 6]}"></i>instance …${ins.slice(-8)}${k > 0 ? " (dashed line: first analysis of this instance)" : ""}</li>`).join("");
   return `<div class="pie"><svg viewBox="0 0 ${W0} ${H0}" style="width:600px;height:200px;transform:none">${g}</svg><ul>${legend}</ul></div>`;
 })();
 const trend = joinParts(
   para(`Analyses of run ${esc(R.run)} in ${esc(R.sid)} that saved a result.json: ${snaps.length}, covering ${instances.length} instance${instances.length > 1 ? "s" : ""}. Percent done is completed substeps of the substep total.` + (others.length ? ` Earlier instances (restarts) are part of the table and the chart; the change and the estimates use the instance analyzed now.` : "")),
   { html: chart, md: "" },
-  tbl(["Analysed (UTC)", "Instance", "Status", "Steps done", "Substeps completed", "Pending", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
+  tbl(["Analysed (UTC)", "Instance", "Status", "Steps done", "Substeps completed", "Not completed yet", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
   trendNote ? para(trendNote) : null,
 );
 trend.html = trend.html.replace(/\n{2,}/g, "\n"); 
