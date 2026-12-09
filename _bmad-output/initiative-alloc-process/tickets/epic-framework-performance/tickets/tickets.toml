@@ -41,3 +41,17 @@ risk = "medium"
 target_repository = "ovysledovka"
 constitution_principles = []
 refine = true
+
+[[entry]]
+id = 4
+type = "story"
+title = "Dispatch large QUEUE steps in minutes: no linear searches, no row-by-row writes, one destination object"
+description = "Before the first substep starts, a QUEUE step with 100,000 or more substeps spends 1 to 7 hours in the dispatch (queue assignment and unit creation), because each substep triggers two linear searches over all rows and single-row database writes. The dispatch finds rows without search, writes in blocks, and creates the destination object once, so the time grows with the number of substeps and not with its square."
+verify = "A QUEUE step with 170,000 substeps in a test instance reaches its first substep start within 15 minutes (the baseline is 98 minutes for 156,525 substeps), and the queue IDs, unit IDs and final statuses equal those of the current code."
+after = []
+hitl = true
+risk = "medium"
+target_repository = "planner"
+constitution_principles = ["Principle I - DDIC-First", "Principle II - SAP Standards", "Principle V - Error Handling"]
+notes = ["Evidence: 2026-12-09, dispatch time grows about with the square of the substep count (see story file)."]
+refine = true
