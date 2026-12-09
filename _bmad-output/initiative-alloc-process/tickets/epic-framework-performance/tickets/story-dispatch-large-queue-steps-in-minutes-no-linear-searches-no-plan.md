@@ -70,6 +70,7 @@ context:
 Done 2026-12-09 in F4D, transport F4DK917520 (F4DK913979 was already released; the user named F4DK917520). SAP first; the abapGit push is pending.
 - `ZCL_FI_PROCESS_INSTANCE=>process_substeps_queued` only. Round-robin: one `MODIFY ... FROM TABLE lt_all`, no `READ TABLE mt_steps`, `mt_steps` reloaded once. Dispatch: destination created once (`IF my_destination IS NOT BOUND`), successful rows collected in `lt_disp` (`zfi_tt_proc_step`) and written in one block before the failure path, before the generation-limit exception and before the commit. Failure path unchanged (`update_step_status`).
 - Sync check: F4D method equals git d1bfc39 (16,922 characters, 381 lines). Activation OK, 2 old timestamp warnings. ABAP Unit 9 of 9 passed. No unit test for REQ-02 to REQ-06; they need the test run.
+- Pushed from SAP: planner commit f05176c9e906d4fea8632ec4004b67aa70deeea2 (one file; the pull equals the F4D method, 17,225 characters; only the changes above).
 - Open: SAT trace and run with 100,000 or more substeps (user), then measurement.
 
 ## Design Notes
