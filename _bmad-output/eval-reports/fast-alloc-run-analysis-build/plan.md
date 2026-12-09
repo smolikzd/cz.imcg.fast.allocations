@@ -69,3 +69,18 @@ Found in the first trial (subagent run on 1000/2025/012/1 in F4P, instance still
 - Header-vs-rows check was vague: now names `COMPLETED_STEPS` and `COMPLETED_SUBSTEPS`.
 - Removed unused variable in aggregate.js. "Tell the user" line now says "say in your reply".
 Earlier, before the trial: step header time is only dispatch time for steps with substeps; `RETRY_COUNT` 1 = one attempt (found by running aggregate.js on 324,390 substeps).
+
+## Changes (edit 2: pies and comparison)
+Asked by the user: pie graphs and a comparison with runs of the same or similar volume.
+- `aggregate.js` returns `comparison` (own instances, 5 nearest by volume, median throughput, expected total seconds) from one extra header query.
+- `report.html`: inline SVG pies (time share per step in section 5, substeps by status in section 7), new section 8 with comparison. `report.md`: section 8 as a table, no pies (Jira and plain viewers do not draw them).
+- KPI 6 uses `comparison.expectedTotalSeconds` when no substep has completed yet (rough, marked).
+- Description unchanged (no trigger change).
+- Idea raised by the user: use the existing statistics API. Not possible today: `ZCL_FI_PROCESS_STATISTICS(2)` are ABAP classes with no consumer or HTTP/OData exposure, and ARC-1 cannot call methods; they also lack per-queue statistics. Plan: a CDS view with the aggregation (readable by ARC-1 TABLE_QUERY, tested with I_COMPANYCODE); story in the planner repo; the skill then tries the view first and falls back to the raw read.
+
+## Changes (edit 3: findings of the second trial, on finished instance ...9381E000)
+- Bottleneck basis: queued steps count busy time / number of queues (`effectiveSeconds`, `sharePct` from aggregate.js); raw busy time of parallel queues overstated PHASE2 (98.3 %).
+- Restart reuse: `timing.reusedEarlierWork`; header duration covers only the last resume; throughput of this instance marked not comparable (`comparison.thisInstance`).
+- New `scripts/render.mjs` (the trials each rewrote a renderer in Python or Node): writes report.html and report.md from result.json; warning rules live in the script (errors, failed, no progress, stale header, estimate far off, unbalanced queues, retries, restart reuse, newer instance, capped candidates).
+- Third trial found a duplicate identifier `join` in render.mjs (renderer did not load); fixed by renaming to `joinParts`. Re-run on the saved result.json: both files written, pie slices sum to 100, no leftover placeholders.
+- SKILL.md: `INSTANCE` constant named; renderer failure rule (report the error, no hand-written reports); result.json kept in the report folder.

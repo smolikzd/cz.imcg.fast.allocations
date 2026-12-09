@@ -1,0 +1,13 @@
+[module]
+role = "Analyzes one allocation run (company/year/period/allocation ID) in one SAP system and writes an HTML and a markdown KPI report."
+not_for = "Changing ABAP code or SAP data, planning stories, or analysis across many runs."
+rules = [
+  "The SAP system is reached through the ARC-1 MCP server named ARC1-<SID>; the skill is read-only.",
+  "Reports land in _bmad-output/alloc-run-reports/, one folder per analysis.",
+]
+
+[[routes]]
+kind = "intent"
+when = "The user wants statistics, timing, estimates or queue details for one allocation run in an SAP system."
+recommend = "fast-alloc-run-analysis"
+why = "It reads the run's tables through ARC-1 and writes a self-contained HTML and markdown report."

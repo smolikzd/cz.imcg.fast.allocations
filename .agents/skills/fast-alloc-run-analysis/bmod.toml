@@ -1,0 +1,17 @@
+# Both tables in one file: this folder is the alloc-run module and its one skill.
+
+[bmod]
+code = "alloc-run"
+version = "0.1.0"
+update_source = "github:smolikzd/cz.imcg.fast.allocations/.agents/skills/fast-alloc-run-analysis"
+required_skills = [{ skill = "bmad", version = "7.2.1", source = "github:bmad-code-org/BMAD-METHOD/skills/core-tools" }]
+pre_install_message = ""
+post_install_message = ""
+
+# Empty on purpose: the record is in this file, so the module's one skill is this folder.
+[skill]
+
+[skill.help]
+phase = "anytime"
+when = "You want KPIs (status, timing, estimates, queues) for one allocation run in one SAP system."
+not_when = "You want to change ABAP code, plan stories, or analyze something other than a single allocation run."

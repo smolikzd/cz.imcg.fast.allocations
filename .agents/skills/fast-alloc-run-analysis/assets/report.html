@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Allocation run {{RUN}} in {{SID}}</title>
+<style>
+  body { font: 14px/1.45 system-ui, sans-serif; margin: 2rem auto; max-width: 960px; color: #1d2733; padding: 0 1rem; }
+  h1 { font-size: 1.5rem; margin-bottom: .2rem; }
+  h2 { font-size: 1.1rem; margin-top: 2rem; border-bottom: 1px solid #d5dbe3; padding-bottom: .2rem; }
+  .sub { color: #5b6776; }
+  table { border-collapse: collapse; width: 100%; margin: .6rem 0; }
+  th, td { text-align: left; padding: .3rem .6rem; border-bottom: 1px solid #e6eaef; vertical-align: top; }
+  th { background: #f3f5f8; font-weight: 600; }
+  td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .warn { background: #fff4d6; border-left: 4px solid #e0a100; padding: .6rem 1rem; margin: 1rem 0; }
+  .warn.bad { background: #fde8e8; border-color: #c62828; }
+  .ok { background: #e6f4ea; border-left: 4px solid #2e7d32; padding: .6rem 1rem; margin: 1rem 0; }
+  .bar { background: #e6eaef; height: .8rem; min-width: 120px; border-radius: 2px; }
+  .bar > span { display: block; height: 100%; background: #3b6ea5; border-radius: 2px; }
+  .tag { display: inline-block; padding: 0 .5rem; border-radius: 3px; background: #e6eaef; font-size: .85em; }
+  .pie { display: flex; gap: 1.5rem; align-items: center; margin: .6rem 0; }
+  .pie svg { width: 160px; height: 160px; transform: rotate(-90deg); flex: none; }
+  .pie ul { list-style: none; padding: 0; margin: 0; }
+  .pie li i { display: inline-block; width: .8rem; height: .8rem; margin-right: .4rem; border-radius: 2px; }
+  footer { margin-top: 2.5rem; color: #5b6776; font-size: .85em; border-top: 1px solid #d5dbe3; padding-top: .6rem; }
+</style>
+</head>
+<body>
+<h1>Allocation run {{RUN}} in {{SID}}</h1>
+<p class="sub">Instance {{INSTANCE_ID}} &middot; status <span class="tag">{{STATUS}}</span> &middot; started by {{STARTED_BY}}</p>
+
+<!-- One box per problem found: <div class="warn">...</div>, or class="warn bad" for errors. Use <div class="ok">No problems found.</div> when there are none. -->
+{{WARNINGS}}
+
+<h2>1. Instances of this run</h2>
+<!-- Table: instance ID, status, started by, started, ended, substeps. Mark the analyzed instance. -->
+{{HISTORY_TABLE}}
+
+<h2>2. Timing</h2>
+<!-- Table per step: step, type, description, start, end, header time, substep window, busy time. Share bar for the bottleneck: <div class="bar"><span style="width:NN%"></span></div> -->
+{{TIMING_TABLE}}
+
+<h2>3. Progress</h2>
+{{PROGRESS}}
+
+<h2>4. Health</h2>
+<!-- Errors, retried substeps, failed steps, and the comparison of header counters with step rows. -->
+{{HEALTH}}
+
+<h2>5. Bottleneck</h2>
+<!-- Pie of time share per step (see PIE FORMAT below), then the sentence naming the bottleneck. -->
+{{PIE_STEPS}}
+{{BOTTLENECK}}
+
+<h2>6. Estimations</h2>
+<!-- Table: framework estimate total/remaining, actual duration, error in %. For a running run add own ETA, marked as an estimate. -->
+{{ESTIMATIONS}}
+
+<h2>7. Queues</h2>
+<!-- Per step with substeps: queue count, generations, substeps per queue min/max/avg, status totals, table of the 5 slowest queues (name, substeps, span, busy time). Pie of substeps by status (PIE FORMAT below). -->
+{{PIE_STATUS}}
+{{QUEUES}}
+
+<h2>8. Comparison with similar runs</h2>
+<!-- Table: this instance first, then own earlier instances, then the 5 nearest by volume: run, instance, status, substeps, volume difference in %, duration, throughput (substeps per hour), difference to this instance. Then horizontal bars of throughput (class "bar"). State that header durations include pauses, so the comparison is rough, and name how far the nearest volumes are from this run. -->
+{{COMPARISON}}
+
+<!-- PIE FORMAT. Each pie is <div class="pie"><svg viewBox="0 0 32 32"> one circle per slice </svg><ul> legend, one li per slice with a coloured <i> and "label: value (NN %)" </ul></div>.
+     A slice is <circle r="16" cx="16" cy="16" pathLength="100" fill="none" stroke="COLOUR" stroke-width="32" stroke-dasharray="PCT 100" stroke-dashoffset="-START"/> where PCT is the share in percent and START the sum of the shares before it. Colours: #3b6ea5, #e0a100, #2e7d32, #c62828, #7b5ea7, #8a9099. Pies need nothing from outside the file. -->
+<footer>
+  System {{SID}} &middot; instance {{INSTANCE_ID}} &middot; analysed {{ANALYSED_AT}}.
+  Data read at this time; a running run keeps changing.
+  Not measured: business results (item counts, amounts) and substep-level failure details.
+</footer>
+</body>
+</html>

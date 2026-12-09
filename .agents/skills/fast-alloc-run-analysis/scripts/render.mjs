@@ -1,0 +1,185 @@
+// Renders report.html and report.md from the result of aggregate.js.
+// Run by the agent: node render.mjs <result.json> <output-folder>
+// Both files come from the same numbers; the warning rules live here, so they do not depend on wording.
+import { readFileSync, writeFileSync, mkdirSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+
+const [, , inFile, outDir] = process.argv;
+if (!inFile || !outDir) { console.error("usage: node render.mjs <result.json> <output-folder>"); process.exit(2); }
+const R = JSON.parse(readFileSync(inFile, "utf8"));
+const assets = join(dirname(fileURLToPath(import.meta.url)), "..", "assets");
+
+const num = (s) => parseInt(String(s ?? "0").trim(), 10) || 0;
+const esc = (s) => String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const n0 = (x) => (x === null || x === undefined ? "–" : Math.round(x).toLocaleString("en-US"));
+const dur = (s) => {
+  if (s === null || s === undefined) return "–";
+  s = Math.round(s);
+  if (s < 60) return s + " s";
+  if (s < 3600) return Math.floor(s / 60) + " min " + String(s % 60).padStart(2, "0") + " s";
+  const h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60);
+  return (h >= 24 ? Math.floor(h / 24) + " d " + (h % 24) : h) + " h " + String(m).padStart(2, "0") + " min";
+};
+const at = (t) => {
+  const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(t || "").trim());
+  return !m || m[1] === "0000" ? "not yet" : `${m[1]}-${m[2]}-${m[3]} ${m[4]}:${m[5]}`;
+};
+const epoch = (e) => (e === null || e === undefined ? "–" : new Date(e * 1000).toISOString().slice(0, 16).replace("T", " "));
+const pct = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "") + " %";
+
+const C = R.chosen, steps = R.steps, T = R.timing, K = R.comparison;
+const volume = K.volume;
+const completedSteps = steps.filter((s) => s.status === "COMPLETED").length;
+const allStatus = {};
+for (const s of steps) for (const [k, v] of Object.entries(s.substeps.status)) allStatus[k] = (allStatus[k] || 0) + v;
+const completedSub = allStatus.COMPLETED || 0;
+const retried = steps.reduce((n, s) => n + s.substeps.retried, 0);
+const queued = steps.filter((s) => s.queues);
+
+// ---- warnings
+const W = [];
+const errs = [C.ERROR_MESSAGE, ...steps.map((s) => s.error)].map((x) => (x || "").trim()).filter(Boolean);
+if (errs.length) W.push({ bad: true, text: "Error message found: " + errs[0] });
+if (allStatus.FAILED) W.push({ bad: true, text: `${n0(allStatus.FAILED)} substeps are FAILED.` });
+if (T.running && T.secondsSinceLastActivity > 900) {
+  const pend = steps.find((s) => s.status === "PENDING" && s.substeps.total > 0);
+  W.push({ bad: true, text: `No progress for ${dur(T.secondsSinceLastActivity)}.` + (pend ? ` Step ${pend.step} (${pend.type}) is still PENDING with ${n0(pend.substeps.total)} substeps` +
+    (Object.keys(pend.substeps.status).join() === "PENDING" ? ", all PENDING" : "") : "") +
+    ". Possible reasons, none confirmed: the substeps are still being dispatched to the queues, the run is paused, or it is stuck." });
+}
+const stale = [];
+if (num(C.COMPLETED_STEPS) !== completedSteps) stale.push(`header shows ${num(C.COMPLETED_STEPS)} of ${num(C.TOTAL_STEPS)} steps completed, rows show ${completedSteps}`);
+if (num(C.TOTAL_SUBSTEPS) !== volume) stale.push(`header shows ${n0(num(C.TOTAL_SUBSTEPS))} substeps, rows show ${n0(volume)}`);
+if (num(C.COMPLETED_SUBSTEPS) !== completedSub) stale.push(`header shows ${n0(num(C.COMPLETED_SUBSTEPS))} completed substeps, rows show ${n0(completedSub)}`);
+if (stale.length) W.push({ text: "The header is stale: " + stale.join("; ") + "." });
+const estTotal = num(C.EST_TOTAL_SECONDS);
+const actual = T.running ? T.elapsedSeconds : num(C.TOTAL_DURATION);
+if (actual > 0 && Math.abs(estTotal - actual) / actual > 0.5 && (!T.running || actual > estTotal * 2))
+  W.push({ text: `The framework estimate is far off: ${dur(estTotal)} total against ${dur(actual)} ${T.running ? "elapsed" : "actual"}.` });
+for (const s of queued) {
+  const p = s.queues.perQueue;
+  if (p.min > 0 && p.max / p.min > 1.2) W.push({ text: `Queues of step ${s.step} are unbalanced: ${n0(p.min)} to ${n0(p.max)} substeps per queue.` });
+}
+if (retried) W.push({ text: `${n0(retried)} substeps ran more than once (RETRY_COUNT above 1).` });
+if (T.reusedEarlierWork) W.push({ text: `Rows of this instance date from ${T.earliestActivityUtc.slice(0, 10)}, before its start: a restart reused finished work. The header duration covers only the last resume.` });
+const newer = R.instances.filter((i) => i.INSTANCE_ID !== C.INSTANCE_ID && at(i.STARTED_AT) > at(C.STARTED_AT));
+if (newer.length) W.push({ text: `A newer instance exists: …${newer[newer.length - 1].INSTANCE_ID.slice(-8)} (${newer[newer.length - 1].STATUS}). This report analyzes the older instance …${C.INSTANCE_ID.slice(-8)}.` });
+if (K.capped) W.push({ text: "The list of comparison candidates was cut at 2,000 rows." });
+
+// ---- sections: every builder returns { html, md }
+const tbl = (head, rows, numCols = []) => ({
+  html: `<table>\n<tr>${head.map((h, i) => `<th${numCols.includes(i) ? ' class="n"' : ""}>${esc(h)}</th>`).join("")}</tr>\n` +
+    rows.map((r) => `<tr>${r.map((c, i) => `<td${numCols.includes(i) ? ' class="n"' : ""}>${c}</td>`).join("")}</tr>`).join("\n") + "\n</table>",
+  md: `| ${head.join(" | ")} |\n|${head.map(() => "---").join("|")}|\n` + rows.map((r) => `| ${r.map((c) => String(c).replace(/<[^>]+>/g, "").replace(/&hellip;/g, "…").replace(/\|/g, "/")).join(" | ")} |`).join("\n"),
+});
+const para = (t) => ({ html: `<p>${t}</p>`, md: t });
+const joinParts = (...x) => ({ html: x.map((y) => y.html).join("\n"), md: x.map((y) => y.md).join("\n\n") });
+const COLORS = ["#3b6ea5", "#e0a100", "#2e7d32", "#c62828", "#7b5ea7", "#8a9099"];
+const pie = (items) => {
+  const total = items.reduce((n, i) => n + i.value, 0);
+  if (!total) return { html: "", md: "" };
+  let start = 0;
+  const slices = items.map((i, k) => {
+    const p = i.value / total * 100, c = `<circle r="16" cx="16" cy="16" pathLength="100" fill="none" stroke="${COLORS[k % 6]}" stroke-width="32" stroke-dasharray="${p.toFixed(3)} 100" stroke-dashoffset="-${start.toFixed(3)}"/>`;
+    start += p; return c;
+  }).join("");
+  const legend = items.map((i, k) => `<li><i style="background:${COLORS[k % 6]}"></i>${esc(i.label)}: ${esc(i.text)} (${pct(i.value / total * 100)})</li>`).join("");
+  return { html: `<div class="pie"><svg viewBox="0 0 32 32">${slices}</svg><ul>${legend}</ul></div>`, md: "" };
+};
+const bar = (p) => `<div class="bar"><span style="width:${Math.max(1, Math.min(100, p))}%"></span></div>`;
+
+const history = tbl(["Instance (end of ID)", "Status", "Created by", "Started by", "Started (UTC)", "Ended (UTC)", "Substeps"],
+  R.instances.map((i) => {
+    const me = i.INSTANCE_ID === C.INSTANCE_ID;
+    const id = "…" + i.INSTANCE_ID.slice(-8) + (me ? " (analyzed)" : "");
+    return [me ? `<b>${id}</b>` : id, i.STATUS, i.CREATED_BY, i.STARTED_BY, at(i.STARTED_AT), at(i.ENDED_AT), n0(num(i.TOTAL_SUBSTEPS)) + (me && num(i.TOTAL_SUBSTEPS) !== volume ? ` (header: ${n0(num(i.TOTAL_SUBSTEPS))}; rows: ${n0(volume)})` : "")];
+  }), [6]);
+
+const timingNote = `${T.running ? `Elapsed since start: <b>${dur(T.elapsedSeconds)}</b>. ` : ""}Steps with substeps show their substep window and busy time, because their header times only the dispatch.`;
+const timing = joinParts(para(timingNote), tbl(["Step", "Type", "Status", "Header start (UTC)", "Header time", "Substep window (UTC)", "Busy time", "Effective time"],
+  steps.map((s) => [s.step, s.type, s.status, at(s.started), dur(s.seconds),
+    s.substeps.total ? `${epoch(s.substeps.firstStart)} to ${epoch(s.substeps.lastEnd)}` : "–",
+    s.substeps.total ? dur(s.substeps.busySeconds) : "–", dur(s.effectiveSeconds)], ), [4, 6, 7]));
+
+const progress = tbl(["Measure", "Header says", "Rows say"], [
+  ["Steps completed", `${num(C.COMPLETED_STEPS)} of ${num(C.TOTAL_STEPS)}`, `${completedSteps} of ${steps.length}`],
+  ["Substeps completed", `${n0(num(C.COMPLETED_SUBSTEPS))} of ${n0(num(C.TOTAL_SUBSTEPS))}`, `${n0(completedSub)} of ${n0(volume)}`],
+  ["Process progress", `${num(C.PROCESS_PROGRESS)} %`, "–"]], [1, 2]);
+
+const health = { html: "<ul>" + [
+  errs.length ? `Error message: ${esc(errs[0])}` : "No error messages.",
+  allStatus.FAILED ? `${n0(allStatus.FAILED)} FAILED substeps.` : "No failed substeps.",
+  retried ? `${n0(retried)} retried substeps.` : "No retried substeps.",
+  stale.length ? "Header counters disagree with the rows (see the warnings)." : "Header counters agree with the rows.",
+  T.running ? `Time since last activity: ${dur(T.secondsSinceLastActivity)}.` : null,
+].filter(Boolean).map((x) => `<li>${x}</li>`).join("") + "</ul>", md: "" };
+health.md = health.html.replace(/<\/?ul>/g, "").replace(/<li>(.*?)<\/li>/g, "- $1\n").trim();
+
+const ranked = [...steps].filter((s) => s.effectiveSeconds > 0).sort((a, b) => b.sharePct - a.sharePct);
+const top = ranked[0];
+const bottleneck = joinParts(para(top ? `Bottleneck: step ${top.step} (${top.type}) with ${pct(top.sharePct)} of the effective time. Queued steps count busy time divided by the number of queues, because the queues run in parallel; other steps count their header time.` : "No step has time to compare yet."),
+  tbl(["Step", "Effective time", "Share"], ranked.map((s) => [`${s.step} ${s.type}`, dur(s.effectiveSeconds), pct(s.sharePct) + "<br>" + bar(s.sharePct)]), [1, 2]));
+const pieSteps = pie(ranked.map((s) => ({ label: `${s.step} ${s.type}`, value: s.effectiveSeconds, text: dur(s.effectiveSeconds) })));
+
+const est = [];
+for (const i of R.instances) {
+  const me = i.INSTANCE_ID === C.INSTANCE_ID, run = i.STATUS.trim() === "RUNNING", a = run ? (me ? T.elapsedSeconds : null) : num(i.TOTAL_DURATION), e = num(i.EST_TOTAL_SECONDS);
+  est.push(["…" + i.INSTANCE_ID.slice(-8) + (me ? " (analyzed)" : ""), `${dur(e)}${run ? ` (remaining: ${dur(num(i.EST_REMAIN_SECONDS))})` : ""}`,
+    run ? (me ? dur(a) + " elapsed" : "still running") : dur(a), run || a <= 0 ? "not meaningful" : (e - a) / a * 100 >= 0 ? "+" + pct((e - a) / a * 100) : "−" + pct(Math.abs((e - a) / a * 100))]);
+}
+let ownEta = T.running ? "Own estimate: not possible. No substep has completed and no reference run has a throughput." : "";
+if (T.running && completedSub > 0) {
+  const w = steps.filter((s) => s.substeps.total && s.substeps.firstStart);
+  const span = Math.max(...w.map((s) => s.substeps.lastEnd || 0)) - Math.min(...w.map((s) => s.substeps.firstStart));
+  if (span > 0) ownEta = `Own estimate (from real throughput, marked as an estimate): ${n0((volume - completedSub) / (completedSub / span))} s, about ${dur((volume - completedSub) / (completedSub / span))} remaining.`;
+} else if (T.running && K.expectedTotalSeconds) {
+  ownEta = `Own estimate (rough, from the median throughput of the reference runs, ${n0(K.medianThroughputPerHour)} substeps per hour): about ${dur(K.expectedTotalSeconds)} in total for ${n0(volume)} substeps.`;
+}
+const estimations = joinParts(...[tbl(["Instance", "Framework estimate total", "Actual / elapsed", "Error"], est, [1, 2, 3]), ownEta ? para(ownEta) : null].filter(Boolean));
+
+const queueParts = queued.map((s) => {
+  const q = s.queues, p = q.perQueue;
+  return joinParts(para(`Step ${s.step} (${s.type}): ${q.count} queues, generation ${q.generations.join(", ")}; substeps per queue ${n0(p.min)} / ${n0(p.max)} / ${n0(Math.round(p.avg))} (min / max / average).`),
+    tbl(["Status", "Substeps"], Object.entries(s.substeps.status).map(([k, v]) => [k, n0(v)]), [1]),
+    q.slowest5.length ? tbl(["Slowest queues", "Substeps", "Span", "Busy time"], q.slowest5.map((x) => [x.name, n0(x.substeps), dur(x.spanSeconds), dur(x.busySeconds)]), [1, 2, 3]) : para("Slowest queues: none; no substep has finished."));
+});
+const queues = queueParts.length ? joinParts(...queueParts) : para("No step has substeps.");
+const pieStatus = pie(Object.entries(allStatus).map(([k, v]) => ({ label: k, value: v, text: n0(v) })));
+
+const me = K.thisInstance;
+const rows = [["<b>this instance</b>", "…" + C.INSTANCE_ID.slice(-8), C.STATUS, n0(volume), "–", dur(me.durationSeconds), me.throughputPerHour === null ? "–" : n0(me.throughputPerHour) + (me.comparable ? "" : " (not comparable)")]];
+const refRow = (r, tag) => [tag + r.run, "…" + r.instance.slice(-8), r.status, n0(r.substeps), (r.substeps / volume - 1 >= 0 ? "+" : "−") + pct(Math.abs(r.substeps / volume - 1) * 100), dur(r.durationSeconds), n0(r.throughputPerHour)];
+for (const r of K.own) rows.push(refRow(r, "own: "));
+for (const r of K.nearest) rows.push(refRow(r, ""));
+const maxRate = Math.max(1, ...rows.map((r) => num(String(r[6]).replace(/,/g, ""))));
+const far = K.nearest.length ? Math.max(...K.nearest.map((r) => Math.abs(r.substeps / volume - 1))) : 0;
+const compTable = tbl(["Run", "Instance", "Status", "Substeps", "Volume vs this", "Duration", "Substeps per hour"], rows, [3, 4, 5, 6]);
+compTable.html = compTable.html.replace(/<tr>(.*?)<\/tr>/g, (m, inner, off, all) => m);
+const barsHtml = `<table>\n` + rows.map((r) => { const v = num(String(r[6]).replace(/,/g, "")); return `<tr><td>${r[0]} ${r[1]}</td><td style="width:50%">${bar(v / maxRate * 100)}</td><td class="n">${n0(v)}</td></tr>`; }).join("\n") + "\n</table>";
+const comparison = joinParts(
+  para(`Rough comparison: header durations include pauses and restarts. ${K.nearest.length && far > 0.2 ? `The nearest other volumes differ from this run by up to ${pct(far * 100)}.` : ""} ${me.comparable ? "" : "The throughput of this instance is not comparable: " + (T.running ? "it is still running." : "it reused earlier work, so its header duration is short.")} Median throughput of the reference runs: ${n0(K.medianThroughputPerHour)} substeps per hour.`),
+  compTable, { html: barsHtml, md: "" });
+
+// ---- fill the layouts
+const hdrHtml = (t) => (t.html ?? t);
+const warnHtml = W.length ? W.map((w) => `<div class="warn${w.bad ? " bad" : ""}">${esc(w.text)}</div>`).join("\n") : `<div class="ok">No problems found.</div>`;
+const warnMd = W.length ? W.map((w) => "⚠️ " + w.text).join("\n") : "No problems found.";
+const vars = (kind) => {
+  const f = (s) => (kind === "html" ? s.html : s.md);
+  return {
+    RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: T.analysedAtUtc.slice(0, 16).replace("T", " ") + " UTC",
+    WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progress), HEALTH: f(health),
+    PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison),
+  };
+};
+mkdirSync(outDir, { recursive: true });
+for (const [file, kind] of [["report.html", "html"], ["report.md", "md"]]) {
+  let t = readFileSync(join(assets, file), "utf8").replace(/<!--[\s\S]*?-->\n?/g, "");
+  const v = vars(kind);
+  t = t.replace(/\{\{(\w+)\}\}/g, (m, k) => (k in v ? v[k] : m)).replace(/\n{3,}/g, "\n\n");
+  const left = t.match(/\{\{\w+\}\}/g);
+  if (left) { console.error("unfilled placeholders: " + left.join(", ")); process.exit(1); }
+  writeFileSync(join(outDir, file), t);
+}
+console.log(JSON.stringify({ outDir, warnings: W.length, topStep: top ? top.step : null }));

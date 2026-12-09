@@ -1,1 +1,4 @@
 .opencode/
+
+# Generated allocation run reports (snapshots, can be recreated)
+_bmad-output/alloc-run-reports/
