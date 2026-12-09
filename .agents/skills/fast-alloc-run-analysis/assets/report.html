@@ -12,6 +12,12 @@
   th, td { text-align: left; padding: .3rem .6rem; border-bottom: 1px solid #e6eaef; vertical-align: top; }
   th { background: #f3f5f8; font-weight: 600; }
   td.n, th.n { text-align: right; font-variant-numeric: tabular-nums; }
+  .kpi { background: #eef4fb; border-left: 6px solid #3b6ea5; padding: 1rem 1.3rem; margin: 1.2rem 0; }
+  .kpi.bad { background: #fde8e8; border-color: #c62828; }
+  .kpi .k { font-size: .8rem; color: #5b6776; text-transform: uppercase; letter-spacing: .05em; }
+  .kpi .v { font-size: 2.1rem; font-weight: 700; line-height: 1.2; }
+  .kpi .s { font-size: 1.05rem; }
+  .kpi .b { color: #5b6776; font-size: .85rem; margin-top: .4rem; }
   .warn { background: #fff4d6; border-left: 4px solid #e0a100; padding: .6rem 1rem; margin: 1rem 0; }
   .warn.bad { background: #fde8e8; border-color: #c62828; }
   .ok { background: #e6f4ea; border-left: 4px solid #2e7d32; padding: .6rem 1rem; margin: 1rem 0; }
@@ -28,6 +34,7 @@
 <body>
 <h1>Allocation run {{RUN}} in {{SID}}</h1>
 <p class="sub">Instance {{INSTANCE_ID}} &middot; status <span class="tag">{{STATUS}}</span> &middot; started by {{STARTED_BY}}</p>
+{{HEADLINE}}
 {{SINCE}}
 
 <!-- One box per problem found: <div class="warn">...</div>, or class="warn bad" for errors. Use <div class="ok">No problems found.</div> when there are none. -->

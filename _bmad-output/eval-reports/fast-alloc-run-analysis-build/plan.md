@@ -100,3 +100,10 @@ Clarified by the user: the comparison should also cover different analyses (snap
 
 ## Changes (edit 6: found by looking at the page in the browser)
 - Pies were drawn as squares: slice circles r=16 with stroke-width 32 spill outside the 32x32 viewBox. Now r=8, stroke-width 16 (exactly a disk of radius 16). The numeric check of the slice sums could not catch this; a screenshot did.
+
+## Changes (edit 7: headline KPI)
+Asked by the user: the main KPI, when it all ends, should be emphasized.
+- `render.mjs` builds a headline block at the top of both reports: expected end (UTC), "in about X", a range and the basis. Running: remaining substeps / throughput (latest interval between analyses, else the substeps completed so far, else the reference median, marked very rough) plus steps not started yet from `comparison.stepHistory`. No progress: "unknown" with the reason. Finished or stopped: the end time.
+- `aggregate.js` returns `comparison.stepHistory`: header durations per step type from the finished earlier instances of this run (PHASE3 took 1 h 00 min and 12 h 51 min in F4P, so the range is wide).
+- Median fixed for an even number of values (average of the two middle ones).
+- SKILL.md: headline KPI described; the chat reply starts with the expected end.

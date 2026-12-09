@@ -25,6 +25,8 @@ One run can have several instances (earlier ones are SUPERSEDED, FAILED or CANCE
 
 ## KPIs
 
+**Headline KPI, shown first:** when the whole run ends. For a running run the renderer shows the expected end (UTC), a range and the basis: remaining substeps at the current throughput, plus steps not started yet, estimated from the same steps in earlier instances of this run (`comparison.stepHistory`). Without progress it says "unknown" and why; for a finished run it shows the end time. It is an estimate and the report says so.
+
 1. **Identity and history:** instance ID, status, started by, all instances of the run.
 2. **Timing:** start, end, total duration, duration per step. For a step with substeps, the header only times the dispatch; use the substep window and busy time, and say that you did. Steps without substeps use their header time. Show a pause gap between steps or inside a queue as a gap, because a span of days is a pause, not slow work. For a running run `TOTAL_DURATION` is not a number; use `timing.elapsedSeconds` from the script.
 3. **Progress:** steps and substeps, completed against total.
@@ -48,4 +50,4 @@ When the renderer fails, report its error output and stop; `result.json` stays i
 
 Open the written `report.md` and check it against your reading of the data before you reply: the renderer states what the numbers say, and you judge whether the story holds. When the report misses something the user needs, say so in the reply instead of editing the files by hand, so the files stay reproducible from `result.json`.
 
-In chat reply with five lines at most: the instance, status, total duration, the main finding and the `since` line the renderer prints (the change since the previous analysis), and the folder path.
+In chat reply with five lines at most, starting with the expected end the renderer prints (`expectedEnd` and `expectedEndNote`): then the instance and status, the main finding with the `since` line (the change since the previous analysis), and the folder path.

@@ -237,6 +237,53 @@ const trend = joinParts(
 );
 trend.html = trend.html.replace(/\n{2,}/g, "\n"); 
 
+
+// ---- headline: when does it all end
+const hist = K.stepHistory || {};
+const nowE = Date.parse(T.analysedAtUtc) / 1000;
+const med = (a) => { const b = [...a].sort((x, y) => x - y), n = b.length; return n % 2 ? b[(n - 1) / 2] : (b[n / 2 - 1] + b[n / 2]) / 2; };
+const parseTs = (x) => { const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(x || "")); return m && m[1] !== "0000" ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 : null; };
+const endedAt = parseTs(C.ENDED_AT);
+let headline;
+if (endedAt !== null) {
+  const ok = C.STATUS === "COMPLETED" || C.STATUS === "SUPERSEDED";
+  headline = { bad: !ok, k: ok ? "Run ended" : `Run stopped (${C.STATUS})`, v: epoch(endedAt) + " UTC", s: `Started ${at(C.STARTED_AT)} UTC. Header duration ${dur(num(C.TOTAL_DURATION))}.`, b: T.reusedEarlierWork ? "The header duration covers only the last resume of a restarted instance." : "" };
+} else {
+  const remSub = steps.reduce((n, x) => n + (x.substeps.total ? x.substeps.total - (x.substeps.status.COMPLETED || 0) - (x.substeps.status.FAILED || 0) : 0), 0);
+  const withSub = steps.filter((x) => x.substeps.total && x.substeps.firstStart);
+  let rateH = null, basisRate = "";
+  if (prevSame) { const r = rate(prevSame, cur); if (r > 0) { rateH = r; basisRate = "the throughput between the last two analyses"; } }
+  if (!rateH && completedSub > 0 && withSub.length) {
+    const span = Math.max(...withSub.map((x) => x.substeps.lastEnd || 0)) - Math.min(...withSub.map((x) => x.substeps.firstStart));
+    if (span > 0) { rateH = completedSub / span * 3600; basisRate = "the throughput of the substeps completed so far"; }
+  }
+  if (!rateH && remSub > 0 && K.medianThroughputPerHour) { rateH = K.medianThroughputPerHour; basisRate = "the median throughput of the reference runs (very rough)"; }
+  const stalled = W.some((w) => w.text.startsWith("No progress"));
+  const lo = [], mid = [], hi = [], missing = [], notes = [];
+  for (const x of steps) {
+    if (x.substeps.total || x.status === "COMPLETED") continue;
+    const h = hist[x.type];
+    if (!h || !h.length) { missing.push(`${x.step} ${x.type}`); continue; }
+    const used = x.status === "RUNNING" && parseTs(x.started) ? nowE - parseTs(x.started) : 0;
+    const f = (v) => Math.max(0, v - used);
+    lo.push(f(Math.min(...h))); mid.push(f(med(h))); hi.push(f(Math.max(...h)));
+    notes.push(`${x.step} ${x.type} took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} in earlier instances of this run`);
+  }
+  const sum = (a) => a.reduce((n, v) => n + v, 0);
+  if (stalled || (remSub > 0 && !rateH)) {
+    headline = { bad: true, k: "Expected end", v: "unknown", s: stalled ? "No progress between the analyses, so no end can be estimated." : "No substep has completed yet, so no throughput is known.", b: "" };
+  } else {
+    const base = nowE + (remSub > 0 ? remSub / rateH * 3600 : 0);
+    const c = base + sum(mid), l = base + sum(lo), h2 = base + sum(hi);
+    headline = {
+      bad: false, k: "Expected end of the run (estimate)", v: epoch(c) + " UTC",
+      s: `in about ${dur(c - nowE)}.` + (h2 - l > 900 ? ` Range: ${epoch(l)} to ${epoch(h2)} UTC.` : ""),
+      b: `Basis: ${n0(remSub)} substeps still to do at ${n0(rateH || 0)} per hour (${basisRate || "no substeps left"})` + (notes.length ? `; not started yet: ${notes.join("; ")}` : "") +
+        (missing.length ? `; not included, no history: ${missing.join(", ")}` : "") + ". Rough: the throughput can change, and later steps differ a lot between instances.",
+    };
+  }
+}
+
 // ---- fill the layouts
 const hdrHtml = (t) => (t.html ?? t);
 const warnHtml = W.length ? W.map((w) => `<div class="warn${w.bad ? " bad" : ""}">${esc(w.text)}</div>`).join("\n") : `<div class="ok">No problems found.</div>`;
@@ -246,7 +293,7 @@ const vars = (kind) => {
   return {
     RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: T.analysedAtUtc.slice(0, 16).replace("T", " ") + " UTC",
     WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progress), HEALTH: f(health),
-    PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison), TREND: f(trend), SINCE: kind === "html" ? `<p class="sub">${esc(sinceText)}</p>` : sinceText,
+    PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison), TREND: f(trend), HEADLINE: kind === "html" ? `<div class="kpi${headline.bad ? " bad" : ""}"><div class="k">${esc(headline.k)}</div><div class="v">${esc(headline.v)}</div><div class="s">${esc(headline.s)}</div>${headline.b ? `<div class="b">${esc(headline.b)}</div>` : ""}</div>` : `> **${headline.k}: ${headline.v}**  \n> ${headline.s}${headline.b ? "  \n> " + headline.b : ""}`, SINCE: kind === "html" ? `<p class="sub">${esc(sinceText)}</p>` : sinceText,
   };
 };
 mkdirSync(outDir, { recursive: true });
@@ -258,4 +305,4 @@ for (const [file, kind] of [["report.html", "html"], ["report.md", "md"]]) {
   if (left) { console.error("unfilled placeholders: " + left.join(", ")); process.exit(1); }
   writeFileSync(join(outDir, file), t);
 }
-console.log(JSON.stringify({ outDir, warnings: W.length, topStep: top ? top.step : null, analyses: snaps.length, since: sinceText }));
+console.log(JSON.stringify({ outDir, warnings: W.length, topStep: top ? top.step : null, analyses: snaps.length, since: sinceText, expectedEnd: headline.v, expectedEndNote: headline.s }));

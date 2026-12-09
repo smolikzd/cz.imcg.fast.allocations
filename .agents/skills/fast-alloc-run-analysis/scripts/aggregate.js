@@ -149,6 +149,17 @@ const nearest = refs.filter((r) => r.run !== runKey && r.throughputPerHour !== n
   .sort((x, y) => Math.abs(Math.log(x.substeps / volume)) - Math.abs(Math.log(y.substeps / volume))).slice(0, 5);
 const rates = [...own, ...nearest].map((r) => r.throughputPerHour).filter((x) => x !== null).sort((x, y) => x - y);
 const median = rates.length ? rates[Math.floor(rates.length / 2)] : null;
+// Header durations per step type from the finished earlier instances of this run: the basis for steps that have not started yet.
+const stepHistory = {};
+for (const o of own.filter((r) => r.status === "COMPLETED" || r.status === "SUPERSEDED")) {
+  const rows = (await read("ZFI_PROC_STEP", ["STEP_TYPE", "STARTED_AT", "ENDED_AT"],
+    [{ field: "INSTANCE_ID", op: "=", value: o.instance }, { field: "SUBSTEP_NUMBER", op: "=", value: "000000000000" }], 50)).rows;
+  for (const r of rows) {
+    const a = ts(r.STARTED_AT), b = ts(r.ENDED_AT), k = r.STEP_TYPE.trim();
+    if (a !== null && b !== null && b > a) (stepHistory[k] = stepHistory[k] || []).push(Math.round(b - a));
+  }
+}
+
 const now = Date.now() / 1000;
 const stamps = [ts(chosen.STARTED_AT), ts(chosen.ENDED_AT)];
 for (const s of result) stamps.push(ts(s.started), ts(s.ended), s.substeps.firstStart, s.substeps.lastEnd);
@@ -175,7 +186,7 @@ for (const s of result) s.sharePct = effectiveTotal > 0 ? Math.round(s.effective
 
 const thisDuration = running ? timing.elapsedSeconds : num(chosen.TOTAL_DURATION);
 const comparison = {
-  volume, own, nearest, medianThroughputPerHour: median,
+  volume, own, nearest, stepHistory, medianThroughputPerHour: median,
   expectedTotalSeconds: median ? Math.round(volume / median * 3600) : null,
   candidatesRead: refRes.rows.length, capped: refRes.rows.length >= 2000,
   thisInstance: {

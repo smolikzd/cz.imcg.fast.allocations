@@ -2,6 +2,8 @@
 
 Instance `{{INSTANCE_ID}}` · status **{{STATUS}}** · started by {{STARTED_BY}}
 
+{{HEADLINE}}
+
 {{SINCE}}
 
 <!-- One line per problem found, starting with "⚠️". When there are none: "No problems found." -->
