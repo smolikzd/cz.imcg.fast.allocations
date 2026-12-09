@@ -71,6 +71,8 @@ Done 2026-12-09 in F4D, transport F4DK917520 (F4DK913979 was already released; t
 - `ZCL_FI_PROCESS_INSTANCE=>process_substeps_queued` only. Round-robin: one `MODIFY ... FROM TABLE lt_all`, no `READ TABLE mt_steps`, `mt_steps` reloaded once. Dispatch: destination created once (`IF my_destination IS NOT BOUND`), successful rows collected in `lt_disp` (`zfi_tt_proc_step`) and written in one block before the failure path, before the generation-limit exception and before the commit. Failure path unchanged (`update_step_status`).
 - Sync check: F4D method equals git d1bfc39 (16,922 characters, 381 lines). Activation OK, 2 old timestamp warnings. ABAP Unit 9 of 9 passed. No unit test for REQ-02 to REQ-06; they need the test run.
 - Pushed from SAP: planner commit f05176c9e906d4fea8632ec4004b67aa70deeea2 (one file; the pull equals the F4D method, 17,225 characters; only the changes above).
+- Decision 2026-12-09 (user): no test with made-up data in F4D, because the data volume exists only in F4P. The measurement is one real run in F4P after the import. No SAT trace in F4P unless the user asks. Reason for low risk: only the orchestration changed, the step classes are untouched.
+- Memory check F4P (TPFET): heap_area_dia and heap_area_nondia 8 GB, ztta/roll_extension 12 GB. One row is about 0.9 KB (strings 79 and 45 characters), so 170,000 rows are about 150 MB per copy and the method holds up to about 5 copies, about 0.75 GB. No memory risk.
 - Open: SAT trace and run with 100,000 or more substeps (user), then measurement.
 
 ## Design Notes
