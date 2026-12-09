@@ -200,7 +200,7 @@ if (prevSame) {
   sinceText = `Since the previous analysis (${dur(cur.t - prevSame.t)} ago): ${gain >= 0 ? "+" : "−"}${n0(Math.abs(gain))} completed substeps` + (r !== null ? `, ${n0(r)} substeps per hour` : "") + ".";
   if (cur.running && cur.total > cur.done) {
     const left = cur.total - cur.done, eta = (x) => (x && x > 0 ? "about " + dur(left / x * 3600) : "not possible (no progress)");
-    trendNote = `Estimate, marked as such: with the throughput of the latest interval the rest takes ${eta(r)}; with the average since the first analysis ${eta(rAll)}.`;
+    trendNote = `Time left, an estimate: at the throughput of the latest interval ${eta(r)}; at the average throughput since the first analysis ${eta(rAll)}.`;
   }
   if (cur.running && gain === 0 && prevSame.running && cur.lastAct !== null && prevSame.lastAct !== null && Math.abs(cur.lastAct - prevSame.lastAct) < 60 && cur.t - prevSame.t > 300)
     W.push({ bad: true, text: `No progress between analyses: ${dur(cur.t - prevSame.t)} passed, no substep completed and no new activity.` });
