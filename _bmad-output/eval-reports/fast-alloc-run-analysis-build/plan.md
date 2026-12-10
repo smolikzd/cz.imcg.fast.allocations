@@ -135,3 +135,10 @@ Asked by the user: measure the progress of step 5 (PHASE3, serial, no substeps).
 - Finding: because of the 100,000-insert commits the visible count lags and grows in steps (57,722 and 57,728 about ten minutes apart); speed uses intervals of at least one hour, otherwise the average since the step started; the report says it is rough.
 - Counting the "A" rows needs thousands of queries and exhausted local sockets (EADDRNOTAVAIL); never do it.
 - At 08:11 UTC: 57,728 O items, estimated total 202,699 to 242,680 (23.8 % to 28.5 %), 10,021 per hour, expected end 2026-12-11 00:38 UTC (01:38 CET), range 22:39 to 02:38 UTC. F4P was not reachable afterwards (DNS for f4prod1.fastsro.cz failed).
+
+## Changes (edit 12: the run ended; the PHASE3 count was a poor basis for time left)
+- 1000/2025/012/1 in F4P ended 2026-12-10 14:05:38 UTC (15:05 CET) after 23 h 54 min; PHASE3 took 11 h 40 min; final "O" count 198,177.
+- Estimate accuracy: 06:17 UTC analysis (duration history) said 09:21 UTC, range to 15:16, real end inside the range; the 08:11 and 12:51 analyses (visible-count speed) said 00:38 and 23:51 UTC next day, about 10 h too late, real end outside the range. Cause: only committed rows are visible, and the visible count lagged far behind the real work (106,854 shown 74 min before the final 198,177).
+- Rule change: the expected end of a running serial step comes from the earlier durations of that step (range, and the middle of what is left when the elapsed time passed the median); the count is shown as a lower bound with the expected final count and is not used for time left. The "no new items for an hour" warning is removed (a flat count says nothing). A completed step shows the final count against the proxy and the average speed.
+- Headline of a finished run showed raw HTML tags in the "Started" text; fixed (plain format).
+- Lesson for the skill's author: a measured quantity must be checked against the real outcome; the earlier, simpler estimate was better.

@@ -294,21 +294,28 @@ if (P3) {
   const lo = P3.totalLow, hi = P3.totalHigh, mid3 = lo !== null && hi !== null ? (lo + hi) / 2 : null;
   const left = (t) => (t !== null && rate3 > 0 ? Math.max(0, t - P3.current) / rate3 * 3600 : null);
   p3calc = { running: P3.status === "RUNNING", rate: rate3, rateSrc, lo, hi, mid: mid3, leftLo: left(lo), leftMid: left(mid3), leftHi: left(hi), prevP3 };
-  if (P3.status === "RUNNING" && serialRunning && prevP3 && P3.current === prevP3.p3)
-    W.push({ bad: true, text: `PHASE3 created no new items in the ${dur(cur.t - prevP3.t)} since the previous analysis, so it may be stuck or waiting.` });
   const share = (t) => (t ? pct(Math.min(100, P3.current / t * 100)) : "–");
-  const rows = [["O items created so far", n0(P3.current)]];
-  if (lo !== null) {
-    rows.push(["Estimated total (proxy, see below)", lo === hi ? n0(lo) : `${n0(lo)} to ${n0(hi)}`]);
-    rows.push(["Done", lo === hi ? share(lo) : `${share(hi)} to ${share(lo)}`]);
+  const rows = [];
+  if (P3.status === "COMPLETED") {
+    rows.push(["O items created (final count)", n0(P3.current)]);
+    if (lo !== null) {
+      const diff = (t) => (P3.current / t - 1) * 100;
+      rows.push(["Proxy for the total", lo === hi ? n0(lo) : `${n0(lo)} to ${n0(hi)}`]);
+      rows.push(["Final count compared with the proxy", `${pct(diff(hi))} to ${pct(diff(lo))}`.replace(/^(-?\d)/, "$1")]);
+    }
+    if (el > 0) rows.push(["Average speed over the whole step", `${n0(P3.current / el * 3600)} items per hour`]);
+  } else {
+    rows.push(["O items committed so far (lower bound)", n0(P3.current)]);
+    if (lo !== null) {
+      rows.push(["Expected final count (proxy, see below)", lo === hi ? n0(lo) : `${n0(lo)} to ${n0(hi)}`]);
+      rows.push(["Done at least", lo === hi ? share(lo) : `${share(hi)} to ${share(lo)}`]);
+    }
   }
-  rows.push(["Speed", `${rate3 ? n0(rate3) + " items per hour" : "–"} (${rateSrc})`]);
-  if (P3.status === "RUNNING" && p3calc.leftLo !== null) rows.push(["Time left", p3calc.leftLo === p3calc.leftHi ? dur(p3calc.leftMid) : `${dur(p3calc.leftLo)} to ${dur(p3calc.leftHi)} (about ${dur(p3calc.leftMid)})`]);
   const refTbl = P3.references.length ? tbl(["Reference period", "O items", "PHASE2 substeps", "Scaled to this run"], P3.references.map((r) => [r.run + (r.fromKnown ? " (known)" : ""), n0(r.oRows), n0(r.phase2Substeps), n0(r.scaledTotal)]), [1, 2, 3]) : null;
   progressFull = joinParts(progress,
-    para(`Step ${P3.step} (PHASE3) runs serially and writes nothing to the process tables. Its progress is the number of "O" items it has created in ZFI_ALLOC_ITEMS for this run, counted ${epoch(Date.parse(P3.countedAtUtc) / 1000)} UTC. Only committed rows are visible, and PHASE3 commits after every 100,000 inserts, so the count lags behind the real work and moves in steps; speed and time left are rough, and two counts a few minutes apart say little.`),
+    para(`Step ${P3.step} (PHASE3) runs serially and writes nothing to the process tables. Its progress is the number of "O" items it has created in ZFI_ALLOC_ITEMS for this run, counted ${epoch(Date.parse(P3.countedAtUtc) / 1000)} UTC.` + (P3.status === "COMPLETED" ? "" : " Only committed rows are visible, and the count can stay far behind the real work and then jump when the rows are committed. It is therefore a lower bound; the expected end does not use it.")),
     tbl(["Step " + P3.step + " progress", "Value"], rows, [1]),
-    lo !== null ? para(`The total is a proxy: the finished periods below have a similar volume, and their O items are scaled by the PHASE2 substeps (this run: ${n0(volume)}). It assumes the number of items grows with the volume, so treat it as rough (about 20 % either way).`) : para("No finished period was found to estimate the total, so only the count and the speed are shown."),
+    lo !== null ? para(`The total is a proxy: the finished periods below have a similar volume, and their O items are scaled by the PHASE2 substeps (this run: ${n0(volume)}). It assumes the number of items grows with the volume, so treat it as rough.`) : para("No finished period was found to estimate the total, so only the count and the speed are shown."),
     refTbl);
 }
 
@@ -321,7 +328,7 @@ const endedAt = parseTs(C.ENDED_AT);
 let headline;
 if (endedAt !== null) {
   const ok = C.STATUS === "COMPLETED" || C.STATUS === "SUPERSEDED";
-  headline = { bad: !ok, k: ok ? "Run ended" : `Run stopped (${C.STATUS})`, v: tt(endedAt), s: `Started ${atT(C.STARTED_AT)}. Header duration ${dur(num(C.TOTAL_DURATION))}.`, b: T.reusedEarlierWork ? "The header duration covers only the last resume of a restarted instance." : "" };
+  headline = { bad: !ok, k: ok ? "Run ended" : `Run stopped (${C.STATUS})`, v: tt(endedAt), s: `Started ${tt(hdrEpoch(C.STARTED_AT))}. Header duration ${dur(num(C.TOTAL_DURATION))}.`, b: T.reusedEarlierWork ? "The header duration covers only the last resume of a restarted instance." : "" };
 } else {
   const remSub = steps.reduce((n, x) => n + (x.substeps.total ? x.substeps.total - (x.substeps.status.COMPLETED || 0) - (x.substeps.status.FAILED || 0) : 0), 0);
   const withSub = steps.filter((x) => x.substeps.total && x.substeps.firstStart);
@@ -336,11 +343,6 @@ if (endedAt !== null) {
   const lo = [], mid = [], hi = [], missing = [], notes = [];
   for (const x of steps) {
     if (x.substeps.total || x.status === "COMPLETED") continue;
-    if (p3calc && p3calc.running && x.step === P3.step && p3calc.leftMid !== null) {
-      lo.push(p3calc.leftLo); mid.push(p3calc.leftMid); hi.push(p3calc.leftHi);
-      notes.push(`${x.step} ${x.type}: ${n0(P3.current)} of about ${p3calc.lo === p3calc.hi ? n0(p3calc.lo) : n0(p3calc.lo) + " to " + n0(p3calc.hi)} items done at ${n0(p3calc.rate)} per hour (${p3calc.rateSrc}; the total is a proxy from finished periods)`);
-      continue;
-    }
     const h = hist[x.type];
     if (!h || !h.length) { missing.push(`${x.step} ${x.type}`); continue; }
     const used = x.status === "RUNNING" && parseTs(x.started) ? nowE - parseTs(x.started) : 0;
@@ -353,11 +355,12 @@ if (endedAt !== null) {
     headline = { bad: true, k: "Expected end", v: "unknown", s: stalled ? "No progress between the analyses, so no end can be estimated." : "No substep has completed yet, so no throughput is known.", b: "" };
   } else {
     const base = nowE + (remSub > 0 ? remSub / rateH * 3600 : 0);
-    const c = base + sum(mid), l = base + sum(lo), h2 = base + sum(hi);
+    const c = base + (sum(mid) === 0 && sum(hi) > 0 ? sum(hi) / 2 : sum(mid)), l = base + sum(lo), h2 = base + sum(hi); // past the median of earlier durations: the middle of what is left
     headline = {
       bad: false, k: "Expected end of the run (estimate)", v: tt(c),
       s: `in about ${dur(c - nowE)}.` + (h2 - l > 900 ? ` Range: ${tt(l)} to ${tt(h2)}.` : ""),
       b: "Basis: " + [remSub > 0 ? `${n0(remSub)} substeps still to do at ${n0(rateH || 0)} per hour (${basisRate})` : "all substeps are done", ...notes,
+        P3 && P3.status === "RUNNING" ? `${n0(P3.current)} PHASE3 items are committed so far, but this count lags and is not used for the time` : null,
         missing.length ? `not included, no history: ${missing.join(", ")}` : null].filter(Boolean).join("; ") + ". Rough: the throughput can change, and later steps differ a lot between instances.",
     };
   }
