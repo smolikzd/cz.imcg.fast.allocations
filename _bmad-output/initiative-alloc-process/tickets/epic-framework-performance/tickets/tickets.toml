@@ -70,3 +70,17 @@ target_repository = "planner"
 constitution_principles = ["Principle II - SAP Standards", "Principle V - Error Handling"]
 notes = ["Evidence: 2026-12-09, instance 566F15D400081FD1BCF932F76244A000 in F4P, step 4 shown as Pending for more than 44 minutes while SM66 showed DB Insert on QRFC_I_QIN (see story file)."]
 refine = true
+
+[[entry]]
+id = 6
+type = "spike"
+title = "Compare options to run PHASE3 (step 5) in parallel instead of serial"
+description = "PHASE3 (step 0005, ZCL_FI_ALLOC_STEP_PHASE3) is registered with substep_mode SERIAL and takes 7 to 9 hours. The spike lists the ways to split it (QUEUE with substeps like PHASE2, a fixed number of parallel parts by key range, or keep SERIAL with faster code), and gives the pros, cons, risks and expected gain of each. It builds on the time split from spike 3."
+verify = "A written comparison records at least three options, each with pros, cons, risks (locking, data conflicts, same allocation items as INV-1, restart and rollback behaviour), effort and expected PHASE3 time, plus a recommendation that the owner signs off."
+covers = []
+after = [3]
+hitl = true
+risk = "medium"
+target_repository = "ovysledovka"
+constitution_principles = ["Principle IV - Factory Pattern", "Principle V - Error Handling"]
+refine = true
