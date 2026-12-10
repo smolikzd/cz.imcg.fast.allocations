@@ -58,7 +58,7 @@ if (allStatus.FAILED) W.push({ bad: true, text: `${n0(allStatus.FAILED)} substep
 const serialRunning = steps.find((x) => x.status === "RUNNING" && !x.substeps.total);
 if (T.running && serialRunning) {
   const h = (K.stepHistory || {})[serialRunning.type] || [], st = parseTsEarly(serialRunning.started);
-  W.push({ text: `Step ${serialRunning.step} (${serialRunning.type}) has been running for ${st ? dur(Date.parse(T.analysedAtUtc) / 1000 - st) : "an unknown time"} and has no substeps, so its progress cannot be seen in the rows.` + (h.length ? ` Earlier instances of this run took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} for it.` : "") });
+  W.push({ text: `Step ${serialRunning.step} (${serialRunning.type}) has been running for ${st ? dur(Date.parse(T.analysedAtUtc) / 1000 - st) : "an unknown time"} and has no substeps, so its progress is not in the process rows.${R.phase3 ? " It is measured from the items it creates (section 3)." : ""}` + (h.length ? ` Earlier instances of this run took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} for it.` : "") });
 }
 if (T.running && !serialRunning && T.secondsSinceLastActivity > 900) {
   const pend = steps.find((s) => s.status === "PENDING" && s.substeps.total > 0);
@@ -219,6 +219,7 @@ const toSnap = (J) => {
     done: all.COMPLETED || 0, pending: Object.entries(all).filter(([k]) => k !== "COMPLETED" && k !== "FAILED").reduce((n, [, v]) => n + v, 0), total: J.comparison ? J.comparison.volume : st.reduce((n, x) => n + x.substeps.total, 0),
     lastAct: J.timing.running && J.timing.secondsSinceLastActivity != null ? t - J.timing.secondsSinceLastActivity : null,
     step: (st.find((x) => x.status === "RUNNING") || st.find((x) => x.status === "PENDING") || {}).step || "–",
+    p3: J.phase3 ? J.phase3.current : null,
   };
 };
 const snaps = [];
@@ -238,6 +239,7 @@ const rowsT = snaps.map((x, i) => {
   const prev = snaps.slice(0, i).reverse().find((y) => y.inst === x.inst);
   const r = prev ? rate(prev, x) : null;
   return [ttc(x.t), "…" + x.inst.slice(-8), x.status, `${x.stepsDone} of ${x.stepsTotal}`, n0(x.done), n0(x.pending), x.total ? pct(x.done / x.total * 100) : "–",
+    ...(snaps.some((y) => y.p3 !== null && y.p3 !== undefined) ? [x.p3 === null || x.p3 === undefined ? "–" : n0(x.p3)] : []),
     prev ? (x.done - prev.done >= 0 ? "+" : "−") + n0(Math.abs(x.done - prev.done)) + ` in ${dur(x.t - prev.t)}` : "first analysis of this instance", r === null ? "–" : n0(r)];
 });
 const cur = snaps[snaps.length - 1], prevSame = snaps.slice(0, -1).reverse().find((y) => y.inst === cur.inst);
@@ -246,6 +248,7 @@ let sinceText = "First analysis of this instance saved with result.json; the nex
 if (prevSame) {
   const r = rate(prevSame, cur), rAll = rate(first, cur), gain = cur.done - prevSame.done;
   sinceText = `Since the previous analysis (${dur(cur.t - prevSame.t)} ago): ${gain >= 0 ? "+" : "−"}${n0(Math.abs(gain))} completed substeps` + (r !== null ? `, ${n0(r)} substeps per hour` : "") + ".";
+  if (cur.total > 0 && cur.done === cur.total && prevSame.done === prevSame.total) sinceText = `All substeps were already done at the previous analysis (${dur(cur.t - prevSame.t)} ago)` + (R.phase3 && R.phase3.status === "RUNNING" ? `; step ${R.phase3.step} (PHASE3) is still running, see section 3.` : ".");
   if (cur.running && cur.total > cur.done) {
     const left = cur.total - cur.done, eta = (x) => (x && x > 0 ? "about " + dur(left / x * 3600) : "not possible (no progress)");
     trendNote = `Time left, an estimate: at the throughput of the latest interval ${eta(r)}; at the average throughput since the first analysis ${eta(rAll)}.`;
@@ -272,11 +275,42 @@ const chart = (() => {
 const trend = joinParts(
   para(`Analyses of run ${esc(R.run)} in ${esc(R.sid)} that saved a result.json: ${snaps.length}, covering ${instances.length} instance${instances.length > 1 ? "s" : ""}. Percent done is completed substeps of the substep total.` + (others.length ? ` Earlier instances (restarts) are part of the table and the chart; the change and the estimates use the instance analyzed now.` : "")),
   { html: chart, md: "" },
-  tbl(["Analysed", "Instance", "Status", "Steps done", "Substeps completed", "Not completed yet", "Done", "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
+  tbl(["Analysed", "Instance", "Status", "Steps done", "Substeps completed", "Not completed yet", "Done", ...(snaps.some((y) => y.p3 !== null && y.p3 !== undefined) ? ["PHASE3 O items"] : []), "Change since previous analysis (same instance)", "Substeps per hour"], rowsT, [4, 5, 6, 8]),
   trendNote ? para(trendNote) : null,
 );
 trend.html = trend.html.replace(/\n{2,}/g, "\n"); 
 
+
+
+// ---- progress of a serial step (PHASE3) from the items it creates
+const P3 = R.phase3;
+let p3calc = null, progressFull = progress;
+if (P3) {
+  const nowP = Date.parse(T.analysedAtUtc) / 1000, el = P3.startedEpoch ? nowP - P3.startedEpoch : null;
+  const avgRate = el > 0 ? P3.current / el * 3600 : null;
+  const prevP3 = snaps.slice(0, -1).reverse().find((y) => y.inst === cur.inst && y.p3 !== null && y.p3 !== undefined && cur.t - y.t >= 3600); // PHASE3 commits every 100,000 inserts: shorter intervals only show the commit rhythm
+  const lastRate = prevP3 ? (P3.current - prevP3.p3) / ((cur.t - prevP3.t) / 3600) : null;
+  const rate3 = lastRate > 0 ? lastRate : avgRate, rateSrc = lastRate > 0 ? "the speed between the last two analyses" : "the average speed since the step started";
+  const lo = P3.totalLow, hi = P3.totalHigh, mid3 = lo !== null && hi !== null ? (lo + hi) / 2 : null;
+  const left = (t) => (t !== null && rate3 > 0 ? Math.max(0, t - P3.current) / rate3 * 3600 : null);
+  p3calc = { running: P3.status === "RUNNING", rate: rate3, rateSrc, lo, hi, mid: mid3, leftLo: left(lo), leftMid: left(mid3), leftHi: left(hi), prevP3 };
+  if (P3.status === "RUNNING" && serialRunning && prevP3 && P3.current === prevP3.p3)
+    W.push({ bad: true, text: `PHASE3 created no new items in the ${dur(cur.t - prevP3.t)} since the previous analysis, so it may be stuck or waiting.` });
+  const share = (t) => (t ? pct(Math.min(100, P3.current / t * 100)) : "–");
+  const rows = [["O items created so far", n0(P3.current)]];
+  if (lo !== null) {
+    rows.push(["Estimated total (proxy, see below)", lo === hi ? n0(lo) : `${n0(lo)} to ${n0(hi)}`]);
+    rows.push(["Done", lo === hi ? share(lo) : `${share(hi)} to ${share(lo)}`]);
+  }
+  rows.push(["Speed", `${rate3 ? n0(rate3) + " items per hour" : "–"} (${rateSrc})`]);
+  if (P3.status === "RUNNING" && p3calc.leftLo !== null) rows.push(["Time left", p3calc.leftLo === p3calc.leftHi ? dur(p3calc.leftMid) : `${dur(p3calc.leftLo)} to ${dur(p3calc.leftHi)} (about ${dur(p3calc.leftMid)})`]);
+  const refTbl = P3.references.length ? tbl(["Reference period", "O items", "PHASE2 substeps", "Scaled to this run"], P3.references.map((r) => [r.run + (r.fromKnown ? " (known)" : ""), n0(r.oRows), n0(r.phase2Substeps), n0(r.scaledTotal)]), [1, 2, 3]) : null;
+  progressFull = joinParts(progress,
+    para(`Step ${P3.step} (PHASE3) runs serially and writes nothing to the process tables. Its progress is the number of "O" items it has created in ZFI_ALLOC_ITEMS for this run, counted ${epoch(Date.parse(P3.countedAtUtc) / 1000)} UTC. Only committed rows are visible, and PHASE3 commits after every 100,000 inserts, so the count lags behind the real work and moves in steps; speed and time left are rough, and two counts a few minutes apart say little.`),
+    tbl(["Step " + P3.step + " progress", "Value"], rows, [1]),
+    lo !== null ? para(`The total is a proxy: the finished periods below have a similar volume, and their O items are scaled by the PHASE2 substeps (this run: ${n0(volume)}). It assumes the number of items grows with the volume, so treat it as rough (about 20 % either way).`) : para("No finished period was found to estimate the total, so only the count and the speed are shown."),
+    refTbl);
+}
 
 // ---- headline: when does it all end
 const hist = K.stepHistory || {};
@@ -302,6 +336,11 @@ if (endedAt !== null) {
   const lo = [], mid = [], hi = [], missing = [], notes = [];
   for (const x of steps) {
     if (x.substeps.total || x.status === "COMPLETED") continue;
+    if (p3calc && p3calc.running && x.step === P3.step && p3calc.leftMid !== null) {
+      lo.push(p3calc.leftLo); mid.push(p3calc.leftMid); hi.push(p3calc.leftHi);
+      notes.push(`${x.step} ${x.type}: ${n0(P3.current)} of about ${p3calc.lo === p3calc.hi ? n0(p3calc.lo) : n0(p3calc.lo) + " to " + n0(p3calc.hi)} items done at ${n0(p3calc.rate)} per hour (${p3calc.rateSrc}; the total is a proxy from finished periods)`);
+      continue;
+    }
     const h = hist[x.type];
     if (!h || !h.length) { missing.push(`${x.step} ${x.type}`); continue; }
     const used = x.status === "RUNNING" && parseTs(x.started) ? nowE - parseTs(x.started) : 0;
@@ -332,7 +371,7 @@ const vars = (kind) => {
   const f = (s) => (kind === "html" ? s.html : s.md);
   return {
     RUN: R.run, SID: R.sid, INSTANCE_ID: C.INSTANCE_ID, STATUS: C.STATUS, STARTED_BY: C.STARTED_BY, ANALYSED_AT: tt(Date.parse(T.analysedAtUtc) / 1000),
-    WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progress), HEALTH: f(health),
+    WARNINGS: kind === "html" ? warnHtml : warnMd, HISTORY_TABLE: f(history), TIMING_TABLE: f(timing), PROGRESS: f(progressFull), HEALTH: f(health),
     PIE_STEPS: f(pieSteps), BOTTLENECK: f(bottleneck), ESTIMATIONS: f(estimations), PIE_STATUS: f(pieStatus), QUEUES: f(queues), COMPARISON: f(comparison), TREND: f(trend), HEADLINE: kind === "html" ? `<div class="kpi${headline.bad ? " bad" : ""}"><div class="k">${esc(headline.k)}</div><div class="v">${esc(headline.v)}</div><div class="s">${esc(headline.s)}</div>${headline.b ? `<div class="b">${esc(headline.b)}</div>` : ""}</div>` : `> **${headline.k}: ${headline.v}**  \n> ${headline.s}${headline.b ? "  \n> " + headline.b : ""}`, SINCE: kind === "html" ? `<p class="sub">${esc(sinceText)}</p>` : sinceText,
   };
 };

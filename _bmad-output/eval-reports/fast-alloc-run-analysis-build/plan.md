@@ -126,3 +126,12 @@ Asked by the user: where are the number of parallel processes during the bgRFC p
 - `render.mjs` section 7: duration table, parallelism table, a sentence (waiting hint under 80 % utilisation, straggler note), and an SVG bar chart of parallelism over time (HTML only).
 - First real values (1000/2025/012/1, PHASE2): mean 0.76 s, median 0.73 s, p99 1.5 s, longest 6 min 46 s; average 6.7 of 10 running, highest 10, utilisation 67 %, flat over 10 h.
 - A single full slice in a pie is drawn as a filled circle (a thin white line showed before).
+
+## Changes (edit 11: PHASE3 progress)
+Asked by the user: measure the progress of step 5 (PHASE3, serial, no substeps).
+- Read from the code (ovysledovka): PHASE3 deletes the run's ZFI_ALLOC_ITEMS rows, loops over the unassigned G/L lines, inserts one "O" item per processed line plus many "A" items, updates ZFI_ALLOC_BCHE.ALLOCATED, commits only after every 100,000 inserts, writes nothing to the process tables or ZFI_ALLOC_STATE (PHASE_3_* empty), and does not save its log while running.
+- `aggregate.js`: `phase3` = count of "O" items for the run (adaptive document-range counting, exactly 10,000 rows = cut), references = the two closest finished periods (their O count scaled by the PHASE2 substeps) as a proxy for the total (the view with the total has parameters and cannot be read by TABLE_QUERY); `KNOWN_O_ROWS` skips reference counts already known. Verified: period 010 counted by the script gave 89,716 again.
+- `render.mjs`: progress block in section 3 (count, estimated total, percent, speed, time left, references), a PHASE3 column in the trend table, headline uses it for the running serial step, warning if the count did not change over at least one hour, a "since" line that says all substeps are done.
+- Finding: because of the 100,000-insert commits the visible count lags and grows in steps (57,722 and 57,728 about ten minutes apart); speed uses intervals of at least one hour, otherwise the average since the step started; the report says it is rough.
+- Counting the "A" rows needs thousands of queries and exhausted local sockets (EADDRNOTAVAIL); never do it.
+- At 08:11 UTC: 57,728 O items, estimated total 202,699 to 242,680 (23.8 % to 28.5 %), 10,021 per hour, expected end 2026-12-11 00:38 UTC (01:38 CET), range 22:39 to 02:38 UTC. F4P was not reachable afterwards (DNS for f4prod1.fastsro.cz failed).

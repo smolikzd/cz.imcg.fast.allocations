@@ -5,6 +5,7 @@
 const SID = "F4P";
 const COMPANY = "1000", YEAR = "2025", PERIOD = "012", ALLOC = "1";
 const INSTANCE = ""; // empty = latest instance of the run
+const KNOWN_O_ROWS = {}; // optional: run -> "O" item count of a finished period, copied from an earlier result.json (phase3.references); saves about 100 queries per run
 
 const arc = tools["ARC1-" + SID];
 if (!arc) throw new Error("MCP server ARC1-" + SID + " is not available");
@@ -182,6 +183,49 @@ for (const o of own.filter((r) => r.status === "COMPLETED" || r.status === "SUPE
   }
 }
 
+
+// 5. Progress of a serial step from its target table. PHASE3 inserts one "O" item per processed line into ZFI_ALLOC_ITEMS and
+// writes nothing to the process tables while it runs. The total is not readable (it comes from a view with parameters), so the
+// finished periods with the closest volume give a proxy: their "O" count scaled by the PHASE2 volume.
+async function countItems(cc, fy, fp, alloc) {
+  const base = [{ field: "COMPANY_CODE", op: "=", value: cc }, { field: "FISCAL_YEAR", op: "=", value: fy }, { field: "FISCAL_PERIOD", op: "=", value: fp },
+    { field: "ALLOCATION_ID", op: "=", value: alloc }, { field: "LINE_TYPE", op: "=", value: "O" }];
+  let total = 0, n = 0;
+  const doc = (v) => String(v).padStart(10, "0");
+  async function win(lo, hi) {
+    n++;
+    const r = await read("ZFI_ALLOC_ITEMS", ["ACCOUNTING_DOCUMENT"],
+      [...base, { field: "ACCOUNTING_DOCUMENT", op: ">=", value: doc(lo) }, { field: "ACCOUNTING_DOCUMENT", op: "<=", value: doc(hi) }], 10000);
+    if (r.rows.length < 10000 || lo === hi) { total += r.rows.length; return; } // exactly 10,000 rows means the answer was cut
+    const mid = Math.floor((lo + hi) / 2);
+    await win(lo, mid); await win(mid + 1, hi);
+  }
+  await win(0, 9999999999);
+  return { rows: total, queries: n };
+}
+let phase3 = null;
+const p3 = result.find((s) => s.type === "PHASE3" && (s.status === "RUNNING" || s.status === "COMPLETED"));
+if (p3) {
+  const runKey0 = [COMPANY, YEAR, PERIOD, ALLOC].join("/");
+  const seen = new Set(), picks = [];
+  for (const r of refs.filter((x) => x.run !== runKey0 && x.status === "COMPLETED")
+    .sort((x, y) => Math.abs(Math.log(x.substeps / volume)) - Math.abs(Math.log(y.substeps / volume)))) {
+    if (!seen.has(r.run) && picks.length < 2) { seen.add(r.run); picks.push(r); }
+  }
+  const jobs = [countItems(COMPANY, YEAR, PERIOD, ALLOC), ...picks.map((r) => {
+    const [c, y, p, a] = r.run.split("/");
+    return KNOWN_O_ROWS[r.run] !== undefined ? Promise.resolve({ rows: KNOWN_O_ROWS[r.run], queries: 0, known: true }) : countItems(c, y, p, a);
+  })];
+  const done = await Promise.all(jobs);
+  const references = picks.map((r, i) => ({ run: r.run, oRows: done[i + 1].rows, phase2Substeps: r.substeps, scaledTotal: Math.round(done[i + 1].rows * volume / r.substeps), fromKnown: !!done[i + 1].known }));
+  const totals = references.map((x) => x.scaledTotal);
+  phase3 = {
+    step: p3.step, status: p3.status, counter: "O items in ZFI_ALLOC_ITEMS", current: done[0].rows, countedAtUtc: new Date().toISOString(),
+    startedEpoch: ts(p3.started), references, totalLow: totals.length ? Math.min(...totals) : null, totalHigh: totals.length ? Math.max(...totals) : null,
+    queries: done.reduce((n, x) => n + x.queries, 0),
+  };
+}
+
 const now = Date.now() / 1000;
 const stamps = [ts(chosen.STARTED_AT), ts(chosen.ENDED_AT)];
 for (const s of result) stamps.push(ts(s.started), ts(s.ended), s.substeps.firstStart, s.substeps.lastEnd);
@@ -218,4 +262,4 @@ const comparison = {
   },
 };
 
-return { sid: SID, run: [COMPANY, YEAR, PERIOD, ALLOC].join("/"), queriedCalls: calls, timing, comparison, instances: inst, chosen, steps: result, effectiveTotalSeconds: effectiveTotal };
+return { sid: SID, run: [COMPANY, YEAR, PERIOD, ALLOC].join("/"), queriedCalls: calls, timing, comparison, instances: inst, chosen, steps: result, phase3, effectiveTotalSeconds: effectiveTotal };
