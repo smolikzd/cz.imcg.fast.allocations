@@ -53,4 +53,4 @@ The allocation owner gets the result of a large run in clearly less time, with t
 
 - Decision: 2026-12-08, the user wants the performance work in its own epic, apart from the restart epic 25.
 - Assumption: story 1 may be built with story 25.1 and delivered in the same transport. Not pinned as `after`, because the user decides the delivery.
-- Open question: why does only about one substep run at a time, although `queue_count` is 5? See story 2. Update 2026-12-10: the newest run used 10 queues and reached 6.7 substeps at the same time, so the limit is not one queue. Check if `queue_count` was changed from 5 to 10.
+- Open question: why does only about one substep run at a time, although `queue_count` is 5? See story 2. Update 2026-12-10: the newest run used 10 queues and reached 6.7 substeps at the same time, so the limit is not one queue. Closed 2026-12-10: `queue_count` was changed from 5 to 10 and the destination `TASK_CNT_MAX` set to 5. The user decided to tune by trial runs, not by a written estimate (see the plan of story 2).
