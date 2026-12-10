@@ -17,9 +17,9 @@ refine = true
 [[entry]]
 id = 2
 type = "spike"
-title = "Why does only about one PHASE2 substep run at a time?"
-description = "Measured in F4P on 2026-12-10 (run 1000/2025/012/1, instance ...6244A000): PHASE2 has 10 queues and 324,390 substeps at 762 ms mean (727 ms median). On average only 6.7 of the 10 queues run at the same time (3.1 to 7.3 per 13-minute window, highest 10), queue utilisation is 67 percent, and throughput is 31,672 substeps per hour. The older November run (156,525 substeps, 5 queues) kept 4,200 substeps per hour, about 0.8 substeps at the same time. The answer says which limit applies (bgRFC scheduler settings, queue naming, work processes) and where it is changed, and why 33 percent of the queue time is spent waiting between substeps. Also note: PHASE2 waited 1 h 48 min between the end of step 0003 and its first substep start."
-verify = "A written answer names the limit with evidence from SBGRFCCONF and SBGRFCMON, and says if a change in configuration or code is needed."
+title = "Estimate the best queue count and bgRFC session setting for PHASE2"
+description = "The PHASE2 setup was changed from 5 to 10 queues (process customizing) and the bgRFC sessions parameter was set to 5. The run of 2026-12-10 in F4P (1000/2025/012/1, 324,390 substeps, mean 762 ms) shows 6.7 of 10 substeps running at the same time (67 percent utilisation), 31,672 substeps per hour, and a PHASE2 effective time of 6 h 51 min. The spike estimates the queue count and session setting that give the shortest PHASE2 time without overload of the system, and explains why 33 percent of the queue time is spent waiting between substeps. It also checks the 1 h 48 min wait between the end of step 0003 and the first PHASE2 substep. Earlier baseline: the November run (156,525 substeps, 5 queues) kept 4,200 per hour, but it included pauses and restarts, so it is a weak baseline."
+verify = "A written estimate gives the recommended queue count and bgRFC session setting with the calculation, evidence from SBGRFCCONF and SBGRFCMON, the expected PHASE2 time, and a test plan with at least one more run with other settings."
 covers = []
 after = []
 hitl = true
