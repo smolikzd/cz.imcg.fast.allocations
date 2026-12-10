@@ -180,7 +180,7 @@ const timing = {
 
 // Time share per step on one basis: queued steps count busy time divided by the number of parallel queues,
 // other steps count their header time. Adding raw busy time of parallel queues would overstate the queued step.
-for (const s of result) s.effectiveSeconds = Math.round(s.queues && s.queues.count ? s.substeps.busySeconds / s.queues.count : (s.seconds || 0));
+for (const s of result) s.effectiveSeconds = Math.round(s.queues && s.queues.count ? s.substeps.busySeconds / s.queues.count : (s.seconds ?? (s.status === "RUNNING" && ts(s.started) !== null ? now - ts(s.started) : 0)));
 const effectiveTotal = result.reduce((n, s) => n + s.effectiveSeconds, 0);
 for (const s of result) s.sharePct = effectiveTotal > 0 ? Math.round(s.effectiveSeconds / effectiveTotal * 1000) / 10 : 0;
 

@@ -113,3 +113,9 @@ Asked by the user: add times in CET.
 - `render.mjs` shows every time as UTC plus Prague local time (`Europe/Prague` rules: CET in winter, CEST in summer; the label follows the real offset; the Prague date is added when it differs from the UTC date). Checked at the DST changes and near midnight.
 - Table cells show UTC on the first line and Prague time on the second (`.t`, no wrapping); tables sit in a scroll box (`.scroll`) and the page is up to 1200 px wide, so a narrow window does not cut columns. The chart axis stays in UTC.
 - Found by looking at the page in the browser: first version wrapped times into five lines, then cut table columns in a narrow panel.
+
+## Changes (edit 9: refresh at 06:17 UTC on 2026-12-10, PHASE3 running)
+- A RUNNING step without substeps (serial PHASE3) cannot show activity in the rows. "No progress" warnings (since last activity, between analyses) and "Expected end: unknown" no longer fire while such a step runs; an information note names the step, how long it has run, and how long earlier instances took.
+- The effective time of a running serial step is now minus start (aggregate.js), so the bottleneck shares include it.
+- Headline basis text: "all substeps are done" when none remain; a running step reads "has been running for X", an unstarted one "has not started yet".
+- First real trend: +316,479 completed substeps in 13 h 50 min = 22,876 per hour.

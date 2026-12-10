@@ -41,6 +41,7 @@ const atT = (x) => (hdrEpoch(x) === null ? "not yet" : ttc(hdrEpoch(x)));
 const pct = (x) => (Math.round(x * 10) / 10).toFixed(1).replace(/\.0$/, "") + " %";
 
 const C = R.chosen, steps = R.steps, T = R.timing, K = R.comparison;
+const parseTsEarly = (x) => { const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})/.exec(String(x || "")); return m && m[1] !== "0000" ? Date.UTC(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], +m[6]) / 1000 : null; };
 const volume = K.volume;
 const completedSteps = steps.filter((s) => s.status === "COMPLETED").length;
 const allStatus = {};
@@ -54,7 +55,12 @@ const W = [];
 const errs = [C.ERROR_MESSAGE, ...steps.map((s) => s.error)].map((x) => (x || "").trim()).filter(Boolean);
 if (errs.length) W.push({ bad: true, text: "Error message found: " + errs[0] });
 if (allStatus.FAILED) W.push({ bad: true, text: `${n0(allStatus.FAILED)} substeps are FAILED.` });
-if (T.running && T.secondsSinceLastActivity > 900) {
+const serialRunning = steps.find((x) => x.status === "RUNNING" && !x.substeps.total);
+if (T.running && serialRunning) {
+  const h = (K.stepHistory || {})[serialRunning.type] || [], st = parseTsEarly(serialRunning.started);
+  W.push({ text: `Step ${serialRunning.step} (${serialRunning.type}) has been running for ${st ? dur(Date.parse(T.analysedAtUtc) / 1000 - st) : "an unknown time"} and has no substeps, so its progress cannot be seen in the rows.` + (h.length ? ` Earlier instances of this run took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} for it.` : "") });
+}
+if (T.running && !serialRunning && T.secondsSinceLastActivity > 900) {
   const pend = steps.find((s) => s.status === "PENDING" && s.substeps.total > 0);
   W.push({ bad: true, text: `No progress for ${dur(T.secondsSinceLastActivity)}.` + (pend ? ` Step ${pend.step} (${pend.type}) is still PENDING with ${n0(pend.substeps.total)} substeps` +
     (Object.keys(pend.substeps.status).join() === "PENDING" ? ", all PENDING" : "") : "") +
@@ -222,7 +228,7 @@ if (prevSame) {
     const left = cur.total - cur.done, eta = (x) => (x && x > 0 ? "about " + dur(left / x * 3600) : "not possible (no progress)");
     trendNote = `Time left, an estimate: at the throughput of the latest interval ${eta(r)}; at the average throughput since the first analysis ${eta(rAll)}.`;
   }
-  if (cur.running && gain === 0 && prevSame.running && cur.lastAct !== null && prevSame.lastAct !== null && Math.abs(cur.lastAct - prevSame.lastAct) < 60 && cur.t - prevSame.t > 300)
+  if (cur.running && !serialRunning && gain === 0 && prevSame.running && cur.lastAct !== null && prevSame.lastAct !== null && Math.abs(cur.lastAct - prevSame.lastAct) < 60 && cur.t - prevSame.t > 300)
     W.push({ bad: true, text: `No progress between analyses: ${dur(cur.t - prevSame.t)} passed, no substep completed and no new activity.` });
 }
 const others = instances.filter((i) => i !== cur.inst);
@@ -279,7 +285,7 @@ if (endedAt !== null) {
     const used = x.status === "RUNNING" && parseTs(x.started) ? nowE - parseTs(x.started) : 0;
     const f = (v) => Math.max(0, v - used);
     lo.push(f(Math.min(...h))); mid.push(f(med(h))); hi.push(f(Math.max(...h)));
-    notes.push(`${x.step} ${x.type} took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} in earlier instances of this run`);
+    notes.push(`${x.step} ${x.type} ${used > 0 ? "has been running for " + dur(used) : "has not started yet"}; it took ${h.length > 1 ? dur(Math.min(...h)) + " to " + dur(Math.max(...h)) : dur(h[0])} in earlier instances of this run`);
   }
   const sum = (a) => a.reduce((n, v) => n + v, 0);
   if (stalled || (remSub > 0 && !rateH)) {
@@ -290,8 +296,8 @@ if (endedAt !== null) {
     headline = {
       bad: false, k: "Expected end of the run (estimate)", v: tt(c),
       s: `in about ${dur(c - nowE)}.` + (h2 - l > 900 ? ` Range: ${tt(l)} to ${tt(h2)}.` : ""),
-      b: `Basis: ${n0(remSub)} substeps still to do at ${n0(rateH || 0)} per hour (${basisRate || "no substeps left"})` + (notes.length ? `; not started yet: ${notes.join("; ")}` : "") +
-        (missing.length ? `; not included, no history: ${missing.join(", ")}` : "") + ". Rough: the throughput can change, and later steps differ a lot between instances.",
+      b: "Basis: " + [remSub > 0 ? `${n0(remSub)} substeps still to do at ${n0(rateH || 0)} per hour (${basisRate})` : "all substeps are done", ...notes,
+        missing.length ? `not included, no history: ${missing.join(", ")}` : null].filter(Boolean).join("; ") + ". Rough: the throughput can change, and later steps differ a lot between instances.",
     };
   }
 }
