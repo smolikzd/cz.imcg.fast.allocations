@@ -46,7 +46,8 @@ The allocation owner gets the result of a large run in clearly less time, with t
 - evidence — analysis of 2026-12-08 on `ZFI_PROC_INST` and `ZFI_PROC_STEP` in F4P: 156,525 substeps in 37.7 hours at 4,200 per hour, 0.70 to 0.78 seconds per substep, no slowdown over time in the November run, a 29% slowdown over 6.5 hours in the March run
 - evidence — step breakpoints did not make PHASE3 faster (7.0 and 8.6 hours without, 7.5 and 9.0 hours with a fresh job)
 - evidence — analysis report of 2026-12-10 (`_bmad-output/alloc-run-reports/F4P_1000-2025-012-1_20261210-0624/report.md`): run 1000/2025/012/1, 324,390 substeps, 10 queues, mean 762 ms, 6.7 of 10 substeps running at the same time (67 % utilisation), 31,672 substeps per hour in PHASE2, PHASE2 effective time 6 h 51 min, PHASE3 running 3 h 59 min at report time
-- config — `ZFI_PROC_DEF`: PHASE2 is QUEUE with `queue_count` 5, PHASE3 is SERIAL
+- config — F4P 2026-12-10: PHASE2 `queue_count` is 10 (changed from 5); destination `ZFI_ALLOCATIONS` has `TASK_CNT_MAX` 5 and `SCHEDULER_CNT` -1 (changed 2026-12-09); server defaults `GW_RESOURCES` 20
+- config (old) — `ZFI_PROC_DEF`: PHASE2 was QUEUE with `queue_count` 5, PHASE3 is SERIAL
 
 ## Notes
 
