@@ -119,3 +119,10 @@ Asked by the user: add times in CET.
 - The effective time of a running serial step is now minus start (aggregate.js), so the bottleneck shares include it.
 - Headline basis text: "all substeps are done" when none remain; a running step reads "has been running for X", an unstarted one "has not started yet".
 - First real trend: +316,479 completed substeps in 13 h 50 min = 22,876 per hour.
+
+## Changes (edit 10: parallelism and substep durations)
+Asked by the user: where are the number of parallel processes during the bgRFC phase and the average step duration. Neither was shown; both added.
+- `aggregate.js` computes per step with finished substeps: `durations` (mean, median, p95, p99, longest) and `concurrency` (average and highest number running at once by a start/end sweep, queue utilisation, throughput, a profile of the average parallelism per time bucket). Tested the sort/sweep and the bucket maths on known cases; the last bucket is divided by its real length (found on live data: 0.83 instead of 3.07).
+- `render.mjs` section 7: duration table, parallelism table, a sentence (waiting hint under 80 % utilisation, straggler note), and an SVG bar chart of parallelism over time (HTML only).
+- First real values (1000/2025/012/1, PHASE2): mean 0.76 s, median 0.73 s, p99 1.5 s, longest 6 min 46 s; average 6.7 of 10 running, highest 10, utilisation 67 %, flat over 10 h.
+- A single full slice in a pie is drawn as a filled circle (a thin white line showed before).

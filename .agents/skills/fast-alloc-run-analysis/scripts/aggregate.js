@@ -85,6 +85,7 @@ const rx = /^ZFI_[0-9A-Fa-f]{8}_(\d{4})(\d{4})(\d)$/;
 const result = steps.map(({ hdr, rows }) => {
   const status = {}, queues = {};
   let retried = 0, first = null, last = null, busy = 0;
+  const starts = [], ends = [], durs = [];
   for (const r of rows) {
     const st = r.STATUS.trim();
     status[st] = (status[st] || 0) + 1;
@@ -92,7 +93,7 @@ const result = steps.map(({ hdr, rows }) => {
     const sa = ts(r.STARTED_AT), sb = ts(r.ENDED_AT);
     if (sa !== null) first = first === null ? sa : Math.min(first, sa);
     if (sb !== null) last = last === null ? sb : Math.max(last, sb);
-    if (sa !== null && sb !== null && sb >= sa) busy += sb - sa;
+    if (sa !== null && sb !== null && sb >= sa) { busy += sb - sa; starts.push(sa); ends.push(sb); durs.push(sb - sa); }
     const qn = (r.QUEUE_ID || "").trim() || "(none)";
     const q = queues[qn] || (queues[qn] = { name: qn, n: 0, status: {}, first: null, last: null, busy: 0 });
     q.n++; q.status[st] = (q.status[st] || 0) + 1;
@@ -107,6 +108,26 @@ const result = steps.map(({ hdr, rows }) => {
   }));
   const real = list.filter((q) => q.name !== "(none)");
   const counts = real.map((q) => q.n);
+  // Substep duration distribution and parallelism, from the substeps that have both start and end.
+  let durations = null, concurrency = null;
+  if (durs.length) {
+    durs.sort((x, y) => x - y);
+    const pick = (q) => durs[Math.min(durs.length - 1, Math.floor(q * durs.length))];
+    durations = { n: durs.length, mean: busy / durs.length, median: pick(0.5), p95: pick(0.95), p99: pick(0.99), max: durs[durs.length - 1] };
+    starts.sort((x, y) => x - y); ends.sort((x, y) => x - y);
+    let cur = 0, peak = 0, i = 0, j = 0;
+    while (i < starts.length) { if (starts[i] < ends[j]) { cur++; if (cur > peak) peak = cur; i++; } else { cur--; j++; } }
+    const win = Math.max(1, last - first), qn = real.length || null;
+    const size = Math.max(300, Math.ceil(win / 48 / 60) * 60), nb = Math.ceil(win / size), prof = new Array(nb).fill(0);
+    for (let k = 0; k < starts.length; k++) {
+      let x = starts[k]; const y = ends[k];
+      while (x < y) { const b = Math.min(nb - 1, Math.floor((x - first) / size)), edge = first + (b + 1) * size, seg = Math.min(y, b === nb - 1 ? y : edge) - x; prof[b] += seg; x += seg > 0 ? seg : y - x; }
+    }
+    concurrency = {
+      peak, average: busy / win, queues: qn, utilisationPct: qn ? Math.round(busy / win / qn * 1000) / 10 : null, throughputPerHour: Math.round(durs.length / win * 3600),
+      windowSeconds: Math.round(win), bucketSeconds: size, startEpoch: first, profile: prof.map((v, k) => Math.round(v / (k === nb - 1 ? win - (nb - 1) * size : size) * 100) / 100), // the last bucket can be shorter
+    };
+  }
   const a = ts(hdr.STARTED_AT), b = ts(hdr.ENDED_AT);
   return {
     step: hdr.STEP_NUMBER, type: hdr.STEP_TYPE.trim(), description: hdr.DESCRIPTION.trim(),
@@ -114,6 +135,7 @@ const result = steps.map(({ hdr, rows }) => {
     seconds: a !== null && b !== null ? b - a : null, error: hdr.ERROR_MESSAGE.trim(),
     // A queued step's header only times the dispatch; its real work is the substep window and busy time.
     substeps: { total: rows.length, status, retried, firstStart: first, lastEnd: last, busySeconds: Math.round(busy) },
+    durations, concurrency,
     queues: real.length === 0 ? null : {
       count: real.length,
       generations: [...new Set(real.map((q) => q.gen))].sort(),

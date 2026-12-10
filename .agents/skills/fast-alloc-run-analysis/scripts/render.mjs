@@ -104,6 +104,7 @@ const pie = (items) => {
   const total = items.reduce((n, i) => n + i.value, 0);
   if (!total) return { html: "", md: "" };
   let start = 0;
+  if (items.length === 1) return { html: `<div class="pie"><svg viewBox="0 0 32 32"><circle r="16" cx="16" cy="16" fill="${COLORS[0]}"/></svg><ul><li><i style="background:${COLORS[0]}"></i>${esc(items[0].label)}: ${esc(items[0].text)} (100 %)</li></ul></div>`, md: "" };
   const slices = items.map((i, k) => {
     const p = i.value / total * 100, c = `<circle r="8" cx="16" cy="16" pathLength="100" fill="none" stroke="${COLORS[k % 6]}" stroke-width="16" stroke-dasharray="${p.toFixed(3)} 100" stroke-dashoffset="-${start.toFixed(3)}"/>`;
     start += p; return c;
@@ -162,10 +163,31 @@ if (T.running && completedSub > 0) {
 }
 const estimations = joinParts(...[tbl(["Instance", "Framework estimate total", "Actual / elapsed", "Error"], est, [1, 2, 3]), ownEta ? para(ownEta) : null].filter(Boolean));
 
+const sec = (x) => (x === null || x === undefined ? "–" : x < 1 ? `${Math.round(x * 1000)} ms` : x < 60 ? `${x.toFixed(2)} s` : dur(x));
+// Bars of the average number of substeps running at the same time, per time bucket; the dashed line is the number of queues
+const parallelChart = (c) => {
+  const W0 = 600, H0 = 150, L = 34, B = 22, top = Math.max(c.queues || 0, c.peak, 1), n = c.profile.length, bw = (W0 - L - 8) / n;
+  const y = (v) => H0 - B - v / top * (H0 - B - 10);
+  const bars = c.profile.map((v, k) => `<rect x="${(L + k * bw + 0.5).toFixed(1)}" y="${y(v).toFixed(1)}" width="${Math.max(1, bw - 1).toFixed(1)}" height="${(H0 - B - y(v)).toFixed(1)}" fill="#3b6ea5"/>`).join("");
+  const line = c.queues ? `<line x1="${L}" x2="${W0 - 8}" y1="${y(c.queues)}" y2="${y(c.queues)}" stroke="#c62828" stroke-dasharray="4 3"/><text x="${L - 3}" y="${y(c.queues) + 3}" font-size="9" text-anchor="end" fill="#c62828">${c.queues}</text>` : "";
+  const axis = `<text x="${L - 3}" y="${y(0) + 3}" font-size="9" text-anchor="end" fill="#5b6776">0</text><text x="${L}" y="${H0 - 6}" font-size="9" fill="#5b6776">${epoch(c.startEpoch)} UTC</text><text x="${W0 - 8}" y="${H0 - 6}" font-size="9" text-anchor="end" fill="#5b6776">${epoch(c.startEpoch + c.windowSeconds)} UTC</text>`;
+  return { html: `<p class="sub">Substeps running at the same time (average per ${dur(c.bucketSeconds)}); dashed line: number of queues.</p><svg viewBox="0 0 ${W0} ${H0}" style="width:100%;max-width:${W0}px">${bars}${line}${axis}</svg>`, md: "" };
+};
 const queueParts = queued.map((s) => {
-  const q = s.queues, p = q.perQueue;
+  const q = s.queues, p = q.perQueue, d = s.durations, c = s.concurrency;
+  const extra = [];
+  if (d && c) {
+    extra.push(tbl(["Substep duration", "Value"], [["Mean", sec(d.mean)], ["Median", sec(d.median)], ["95th percentile", sec(d.p95)], ["99th percentile", sec(d.p99)], ["Longest", sec(d.max)]], [1]));
+    extra.push(tbl(["Parallelism", "Value"], [["Queues", n0(c.queues)], ["Substeps running at the same time, average", c.queues ? `${c.average.toFixed(1)} of ${c.queues}` : c.average.toFixed(1)], ["Substeps running at the same time, highest", n0(c.peak)], ["Queue utilisation", c.utilisationPct === null ? "–" : pct(c.utilisationPct)], ["Throughput", n0(c.throughputPerHour) + " substeps per hour"]], [1]));
+    const lo = Math.min(...c.profile), hi = Math.max(...c.profile);
+    extra.push(para(`Per ${dur(c.bucketSeconds)} the average number of running substeps ranged from ${lo.toFixed(1)} to ${hi.toFixed(1)}.` +
+      (c.utilisationPct !== null && c.utilisationPct < 80 ? ` The queues were busy ${pct(c.utilisationPct)} of the window. The rest is waiting between substeps (for example bgRFC scheduling or free work processes; the reason is not confirmed), so more queues would not speed it up by themselves.` : "") +
+      (d.median > 0 && d.max > 20 * d.median ? ` The longest substep took ${sec(d.max)}, ${n0(d.max / d.median)} times the median.` : "")));
+    extra.push(parallelChart(c));
+  }
   return joinParts(para(`Step ${s.step} (${s.type}): ${q.count} queues, generation ${q.generations.join(", ")}; substeps per queue ${n0(p.min)} / ${n0(p.max)} / ${n0(Math.round(p.avg))} (min / max / average).`),
     tbl(["Status", "Substeps"], Object.entries(s.substeps.status).map(([k, v]) => [k, n0(v)]), [1]),
+    ...extra,
     q.slowest5.length ? tbl(["Slowest queues", "Substeps", "Span", "Busy time"], q.slowest5.map((x) => [x.name, n0(x.substeps), dur(x.spanSeconds), dur(x.busySeconds)]), [1, 2, 3]) : para("Slowest queues: none; no substep has finished."));
 });
 const queues = queueParts.length ? joinParts(...queueParts) : para("No step has substeps.");
